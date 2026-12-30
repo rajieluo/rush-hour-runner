@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rush hour runner</title>
-<meta name="claude:search" content="A 3D endless runner set in the Tokyo subway, in the style of three-lane running games. In missions the player runs from one station to another, guided through each change of line. The player swipes or uses arrow keys to dodge trains and barriers, picks tunnels at interchanges to change lines, hops onto crowded platforms when rush-hour trains fill the tracks, chains near misses, and collects a stamp for each real station. Each arrival starts the next mission. Lit tunnels, tiled platforms, Japanese station signs and an above-ground loop past neon city buildings at night. Formerly called Last Train Dash.">
+<meta name="claude:search" content="A 3D endless runner set in the Tokyo subway, in the style of three-lane running games. In missions the player runs from one station to another, guided through each change of line. The player swipes or uses arrow keys to dodge trains and barriers, picks tunnels at interchanges to change lines, hops onto crowded platforms when rush-hour trains fill the tracks, chains near misses, and collects a stamp for each real station. Each arrival starts the next mission. Lit tunnels, tiled platforms, Japanese station signs and above-ground railway lines past neon buildings at night, dusk and dawn. Formerly called Last Train Dash.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;800;900&display=swap">
 <style>
@@ -130,7 +130,7 @@ h1 span{display:block;width:max-content}h1 span+span{margin-left:.32em}
 #modes button{min-height:40px}
 #menu{left:0;right:0;bottom:0;top:auto;transform:none;width:auto;max-height:74%;border-radius:12px 12px 0 0;padding-bottom:env(safe-area-inset-bottom)}
 #menu header{padding:10px 16px 8px}#menu p{font-size:15px}
-#menu section{padding:10px 16px 14px;gap:10px}#lines{gap:2px}
+#menu section{padding:10px 16px 14px;gap:10px}#lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:3px 1px}#lines button{width:min(100%,42px);justify-self:center}
 }
 @media(max-height:560px) and (min-width:600px){#menu{width:min(440px,56vw)}#stamp{width:96px}}
 @media(max-height:860px),(max-width:760px){#menu .row{order:-1}}@media(max-height:740px) and (max-width:760px){#menu{max-height:72%}}@media(max-height:560px) and (min-width:600px){#menu{max-height:96%;top:50%;bottom:auto;right:auto;left:16px;transform:translateY(-50%);border-radius:6px}}
@@ -204,19 +204,29 @@ I:{n:'Mita',j:'三田線',c:'#0079c2',s:'目黒|Meguro,白金台|Shirokanedai,�
 S:{n:'Shinjuku',j:'新宿線',c:'#6cbb5a',s:'新宿|Shinjuku,新宿三丁目|Shinjuku-sanchome,曙橋|Akebonobashi,市ヶ谷|Ichigaya,九段下|Kudanshita,神保町|Jimbocho,小川町|Ogawamachi,岩本町|Iwamotocho,馬喰横山|Bakuro-yokoyama,浜町|Hamacho,森下|Morishita,菊川|Kikukawa,住吉|Sumiyoshi,西大島|Nishi-ojima,大島|Ojima,東大島|Higashi-ojima,船堀|Funabori,一之江|Ichinoe,瑞江|Mizue,篠崎|Shinozaki,本八幡|Motoyawata'},
 E:{n:'Oedo',j:'大江戸線',c:'#b6007a',s:'新宿西口|Shinjuku-nishiguchi,東新宿|Higashi-shinjuku,若松河田|Wakamatsu-kawada,牛込柳町|Ushigome-yanagicho,牛込神楽坂|Ushigome-kagurazaka,飯田橋|Iidabashi,春日|Kasuga,本郷三丁目|Hongo-sanchome,上野御徒町|Ueno-okachimachi,新御徒町|Shin-okachimachi,蔵前|Kuramae,両国|Ryogoku,森下|Morishita,清澄白河|Kiyosumi-shirakawa,門前仲町|Monzen-nakacho,月島|Tsukishima,勝どき|Kachidoki,築地市場|Tsukijishijo,汐留|Shiodome,大門|Daimon,赤羽橋|Akabanebashi,麻布十番|Azabu-juban,六本木|Roppongi,青山一丁目|Aoyama-itchome,国立競技場|Kokuritsu-kyogijo,代々木|Yoyogi,新宿|Shinjuku,都庁前|Tochomae,西新宿五丁目|Nishi-shinjuku-gochome,中野坂上|Nakano-sakaue,東中野|Higashi-nakano,中井|Nakai,落合南長崎|Ochiai-minami-nagasaki,新江古田|Shin-egota,練馬|Nerima,豊島園|Toshimaen,練馬春日町|Nerima-kasugacho,光が丘|Hikarigaoka'},
 /* JR East, a loop above ground. Station numbers run counter-clockwise, which is the inner loop */
-JY:{n:'Yamanote',j:'山手線',c:'#9acd32',loop:true,s:'東京|Tokyo,神田|Kanda,秋葉原|Akihabara,御徒町|Okachimachi,上野|Ueno,鶯谷|Uguisudani,日暮里|Nippori,西日暮里|Nishi-nippori,田端|Tabata,駒込|Komagome,巣鴨|Sugamo,大塚|Otsuka,池袋|Ikebukuro,目白|Mejiro,高田馬場|Takadanobaba,新大久保|Shin-okubo,新宿|Shinjuku,代々木|Yoyogi,原宿|Harajuku,渋谷|Shibuya,恵比寿|Ebisu,目黒|Meguro,五反田|Gotanda,大崎|Osaki,品川|Shinagawa,高輪ゲートウェイ|Takanawa Gateway,田町|Tamachi,浜松町|Hamamatsucho,新橋|Shimbashi,有楽町|Yurakucho'}
+JY:{n:'Yamanote',j:'山手線',c:'#9acd32',loop:true,out:1,s:'東京|Tokyo,神田|Kanda,秋葉原|Akihabara,御徒町|Okachimachi,上野|Ueno,鶯谷|Uguisudani,日暮里|Nippori,西日暮里|Nishi-nippori,田端|Tabata,駒込|Komagome,巣鴨|Sugamo,大塚|Otsuka,池袋|Ikebukuro,目白|Mejiro,高田馬場|Takadanobaba,新大久保|Shin-okubo,新宿|Shinjuku,代々木|Yoyogi,原宿|Harajuku,渋谷|Shibuya,恵比寿|Ebisu,目黒|Meguro,五反田|Gotanda,大崎|Osaki,品川|Shinagawa,高輪ゲートウェイ|Takanawa Gateway,田町|Tamachi,浜松町|Hamamatsucho,新橋|Shimbashi,有楽町|Yurakucho'},
+/* the other JR East lines, cut off around the edge of Tokyo. Numbers start at "base" */
+JK:{n:'Keihin-Tohoku',j:'京浜東北線',c:'#00b2e5',out:1,base:16,s:'川崎|Kawasaki,蒲田|Kamata,大森|Omori,大井町|Oimachi,品川|Shinagawa,高輪ゲートウェイ|Takanawa Gateway,田町|Tamachi,浜松町|Hamamatsucho,新橋|Shimbashi,有楽町|Yurakucho,東京|Tokyo,神田|Kanda,秋葉原|Akihabara,御徒町|Okachimachi,上野|Ueno,鶯谷|Uguisudani,日暮里|Nippori,西日暮里|Nishi-nippori,田端|Tabata,上中里|Kami-nakazato,王子|Oji,東十条|Higashi-jujo,赤羽|Akabane'},
+JC:{n:'Chuo Rapid',j:'中央線快速',c:'#f15a22',out:2,s:'東京|Tokyo,神田|Kanda,御茶ノ水|Ochanomizu,四ツ谷|Yotsuya,新宿|Shinjuku,中野|Nakano,高円寺|Koenji,阿佐ケ谷|Asagaya,荻窪|Ogikubo,西荻窪|Nishi-ogikubo,吉祥寺|Kichijoji,三鷹|Mitaka'},
+JB:{n:'Chuo-Sobu',j:'中央・総武線',c:'#ffd400',out:1,s:'三鷹|Mitaka,吉祥寺|Kichijoji,西荻窪|Nishi-ogikubo,荻窪|Ogikubo,阿佐ケ谷|Asagaya,高円寺|Koenji,中野|Nakano,東中野|Higashi-nakano,大久保|Okubo,新宿|Shinjuku,代々木|Yoyogi,千駄ケ谷|Sendagaya,信濃町|Shinanomachi,四ツ谷|Yotsuya,市ケ谷|Ichigaya,飯田橋|Iidabashi,水道橋|Suidobashi,御茶ノ水|Ochanomizu,秋葉原|Akihabara,浅草橋|Asakusabashi,両国|Ryogoku,錦糸町|Kinshicho,亀戸|Kameido,平井|Hirai,新小岩|Shin-koiwa,小岩|Koiwa,市川|Ichikawa,本八幡|Motoyawata,下総中山|Shimosa-nakayama,西船橋|Nishi-funabashi'},
+JA:{n:'Saikyo',j:'埼京線',c:'#00ac9b',out:2,base:8,s:'大崎|Osaki,恵比寿|Ebisu,渋谷|Shibuya,新宿|Shinjuku,池袋|Ikebukuro,板橋|Itabashi,十条|Jujo,赤羽|Akabane,北赤羽|Kita-akabane,浮間舟渡|Ukima-funado'},
+JE:{n:'Keiyo',j:'京葉線',c:'#c9252f',out:3,s:'東京|Tokyo,八丁堀|Hatchobori,越中島|Etchujima,潮見|Shiomi,新木場|Shin-kiba,葛西臨海公園|Kasai-rinkai-koen,舞浜|Maihama'},
+/* runs in tunnels under central Tokyo */
+JO:{n:'Yokosuka-Sobu Rapid',j:'横須賀・総武快速線',c:'#0067c0',base:15,s:'武蔵小杉|Musashi-kosugi,西大井|Nishi-oi,品川|Shinagawa,新橋|Shimbashi,東京|Tokyo,新日本橋|Shin-nihombashi,馬喰町|Bakurocho,錦糸町|Kinshicho,新小岩|Shin-koiwa'},
+JJ:{n:'Joban Rapid',j:'常磐線快速',c:'#00b261',out:3,s:'上野|Ueno,日暮里|Nippori,三河島|Mikawashima,南千住|Minami-senju,北千住|Kita-senju,松戸|Matsudo'},
+JL:{n:'Joban Local',j:'常磐線各駅停車',c:'#868587',out:3,base:19,s:'綾瀬|Ayase,亀有|Kameari,金町|Kanamachi,松戸|Matsudo'}
 };
 /* Interchanges between stations that have different names */
-const LINKS=['Akasaka-mitsuke/Nagatacho','Tameike-sanno/Kokkai-gijidomae','Ueno-hirokoji/Naka-okachimachi/Ueno-okachimachi/Okachimachi','Harajuku/Meiji-jingumae','Tamachi/Mita','Hamamatsucho/Daimon','Awajicho/Ogawamachi/Shin-ochanomizu','Hibiya/Yurakucho','Ginza/Ginza-itchome','Higashi-nihombashi/Bakuro-yokoyama','Ningyocho/Suitengumae','Kasuga/Korakuen','Shinjuku/Shinjuku-nishiguchi','Toranomon/Toranomon Hills','Tsukiji/Shintomicho','Akihabara/Iwamotocho'];
+const LINKS=['Akasaka-mitsuke/Nagatacho','Tameike-sanno/Kokkai-gijidomae','Ueno-hirokoji/Naka-okachimachi/Ueno-okachimachi/Okachimachi','Harajuku/Meiji-jingumae','Tamachi/Mita','Hamamatsucho/Daimon','Awajicho/Ogawamachi/Shin-ochanomizu','Hibiya/Yurakucho','Ginza/Ginza-itchome','Higashi-nihombashi/Bakuro-yokoyama/Bakurocho','Mitsukoshimae/Shin-nihombashi','Tokyo/Otemachi','Akabane/Akabane-iwabuchi','Itabashi/Shin-itabashi','Sendagaya/Kokuritsu-kyogijo','Ningyocho/Suitengumae','Kasuga/Korakuen','Shinjuku/Shinjuku-nishiguchi','Toranomon/Toranomon Hills','Tsukiji/Shintomicho','Akihabara/Iwamotocho'];
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('load').textContent='The 3D library could not be loaded. Check your connection and reload the page.';throw new Error('three.js missing')}
 const T3=THREE;
 /* ---------- network ---------- */
-for(const k in LINES){const L=LINES[k];L.k=k;L.st=L.s.split(',').map((x,i)=>{const [j,r]=x.split('|');return{j,r,line:k,i,code:L.codes?L.codes[i]:k+String(i+1).padStart(2,'0')}})}
+for(const k in LINES){const L=LINES[k];L.k=k;L.st=L.s.split(',').map((x,i)=>{const [j,r]=x.split('|');return{j,r,line:k,i,code:L.codes?L.codes[i]:k+String(i+(L.base||1)).padStart(2,'0')}})}
 const AT={};for(const k in LINES)for(const s of LINES[k].st)(AT[s.r]??=[]).push(s);
 const NEAR={};for(const l of LINKS){const a=l.split('/');for(const x of a)NEAR[x]=(NEAR[x]||[]).concat(a.filter(y=>y!==x))}
 const TOTAL=new Set(Object.values(LINES).flatMap(l=>l.st.map(s=>s.code))).size;
-const HUB={G:'Shibuya',M:'Shinjuku',H:'Ebisu',T:'Takadanobaba',C:'Meiji-jingumae',Y:'Ikebukuro',Z:'Shibuya',N:'Meguro',F:'Shibuya',A:'Asakusa',I:'Mita',S:'Shinjuku',E:'Roppongi',JY:'Shibuya'};
+const HUB={G:'Shibuya',M:'Shinjuku',H:'Ebisu',T:'Takadanobaba',C:'Meiji-jingumae',Y:'Ikebukuro',Z:'Shibuya',N:'Meguro',F:'Shibuya',A:'Asakusa',I:'Mita',S:'Shinjuku',E:'Roppongi',JY:'Shibuya',JK:'Tokyo',JC:'Shinjuku',JB:'Akihabara',JA:'Ikebukuro',JE:'Tokyo',JO:'Shinagawa',JJ:'Ueno',JL:'Ayase'};
 const OLD='GMHA'; /* cut-and-cover lines get square tunnels, the rest get round ones */
 /* station i on line k; loops wrap round, other lines end */
 const at=(k,i)=>{const L=LINES[k],n=L.st.length;return L.st[L.loop?(i%n+n)%n:i]};
@@ -235,27 +245,27 @@ const stampCount=()=>Object.keys(SAVE.stamps).length;
 const nodeKey=n=>n.line+','+n.i+','+n.dir;
 /* every way to leave station a when you came in on this line and direction */
 function departs(a,line,dir){
-  const fwd=at(line,a.i+dir),o=[{line,i:a.i,dir:fwd?dir:-dir,c:0}];
+  const fwd=at(line,a.i+dir),o=[{line,i:a.i,dir:fwd?dir:-dir,c:0,end:!fwd}];
   const all=[...AT[a.r]];for(const n of NEAR[a.r]||[])all.push(...AT[n]);
   for(const q of all)if(q.line!==line)for(const d of[1,-1])if(at(q.line,q.i+d))o.push({line:q.line,i:q.i,dir:d,c:2.5});
   if(fwd&&at(line,a.i-dir))o.push({line,i:a.i,dir:-dir,c:4,turn:true});
   return o}
 function plan(srcs,dest){
   const best={},open=[],done={};const push=(n,c,p)=>{const k=n.goal?'goal':nodeKey(n);if(best[k]<=c)return;best[k]=c;open.push({n,c,p,k})};
-  for(const n of srcs)push(n,n.c,null);
+  for(const n of srcs)push(n,n.c+(n.walk||0),null);
   while(open.length){let b=0;for(let q=1;q<open.length;q++)if(open[q].c<open[b].c)b=q;const e=open.splice(b,1)[0];if(done[e.k])continue;done[e.k]=1;
-    if(e.n.goal){const nodes=[];for(let q=e.p;q;q=q.p)nodes.unshift(q.n);const legs=[];nodes.forEach((n,q)=>{if(!q||n.c>0)legs.push({line:n.line,dir:n.dir,from:LINES[n.line].st[n.i],n:0,turn:n.turn});const l=legs[legs.length-1];l.n++;l.to=at(n.line,n.i+n.dir)});return{first:nodes[0],legs,stops:nodes.length,changes:legs.length-1}}
+    if(e.n.goal){const nodes=[];for(let q=e.p;q;q=q.p)nodes.unshift(q.n);const legs=[];nodes.forEach((n,q)=>{if(!q||n.c>0||n.end)legs.push({line:n.line,dir:n.dir,from:LINES[n.line].st[n.i],n:0,turn:n.turn||(q>0&&n.end)});const l=legs[legs.length-1];l.n++;l.to=at(n.line,n.i+n.dir)});return{first:nodes[0],legs,stops:nodes.length,changes:legs.length-1}}
     const a=at(e.n.line,e.n.i+e.n.dir);if(!a)continue;if(a.r===dest){push({goal:1},e.c+1,e);continue}
-    for(const n of departs(a,e.n.line,e.n.dir))push(n,e.c+1+n.c,e)}
+    for(const n of departs(a,e.n.line,e.n.dir))push(n,e.c+1+n.c+(n.end?4:0),e)}
   return null}
-const planFrom=(from,to)=>{const o=[];for(const q of AT[from])for(const d of[1,-1])if(at(q.line,q.i+d))o.push({line:q.line,i:q.i,dir:d,c:0});return plan(o,to)};
+const planFrom=(from,to)=>{const o=[];for(const q of AT[from])for(const d of[1,-1])if(at(q.line,q.i+d))o.push({line:q.line,i:q.i,dir:d,c:0});for(const m of NEAR[from]||[])if(m!==to)for(const q of AT[m])for(const d of[1,-1])if(at(q.line,q.i+d))o.push({line:q.line,i:q.i,dir:d,c:0,walk:3});return plan(o,to)};
 const NAMES=Object.keys(AT).sort((a,b)=>a.localeCompare(b));
 /* every station you can be sent to, with its stops and changes, in one pass */
 function reach(srcs){const out={},best={},open=[];const push=(n,c,k,h,t)=>{const id=nodeKey(n);if(best[id]<=c)return;best[id]=c;open.push({n,c,k,h,t,id})};
   for(const n of srcs)push(n,n.c,1,n.c>0?1:0,!!n.turn);
   while(open.length){let b=0;for(let q=1;q<open.length;q++)if(open[q].c<open[b].c)b=q;const e=open.splice(b,1)[0];if(best[e.id]<e.c)continue;
     const a=at(e.n.line,e.n.i+e.n.dir);if(!a||e.k>12)continue;if(!out[a.r])out[a.r]={k:e.k,h:e.h,t:e.t};
-    for(const n of departs(a,e.n.line,e.n.dir))if(!n.turn)push(n,e.c+1+n.c,e.k+1,e.h+(n.c>0?1:0),e.t)}
+    for(const n of departs(a,e.n.line,e.n.dir))if(!n.turn&&!n.end)push(n,e.c+1+n.c,e.k+1,e.h+(n.c>0?1:0),e.t)}
   return out}
 /* a new destination: 4 to 9 stops away with a change on the way, or as near to that as the network allows */
 function choose(from,srcs){const o=reach(srcs),K=Object.keys(o).filter(n=>n!==from),ok=f=>K.filter(n=>f(o[n]));
@@ -300,7 +310,7 @@ const groupOf=(geos,extra=[])=>{const g=new T3.Group();for(const [k,q] of geos){
 const FONT='"M PLUS 1p","Hiragino Sans","Noto Sans JP",sans-serif';
 function canvasTex(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new T3.CanvasTexture(c);t.colorSpace=T3.SRGBColorSpace;t.anisotropy=4;return{x:c.getContext('2d'),t,w,h}}
 function fit(x,s,cx,cy,max,size,wt=800){do{x.font=`${wt} ${size}px ${FONT}`;size-=2}while(x.measureText(s).width>max&&size>10);x.fillText(s,cx,cy)}
-const mark=(x,k,cx,cy,r)=>{x.beginPath();if(LINES[k].loop)x.roundRect(cx-r,cy-r,r*2,r*2,r*.35);else x.arc(cx,cy,r,0,7)};
+const mark=(x,k,cx,cy,r)=>{x.beginPath();if(k[0]==='J')x.roundRect(cx-r,cy-r,r*2,r*2,r*.35);else x.arc(cx,cy,r,0,7)};
 function ring(x,s,cx,cy,r){mark(x,s.line,cx,cy,r);x.fillStyle='#fff';x.fill();x.lineWidth=r*.26;x.strokeStyle=LINES[s.line].c;x.stroke();x.fillStyle='#111';x.textAlign='center';const m=s.code.match(/(\D+)(\d+)/);x.font=`800 ${r*.72}px ${FONT}`;x.fillText(m[1],cx,cy-r*.3);x.fillText(m[2],cx,cy+r*.36)}
 const nameT=canvasTex(1024,256),ledT=canvasTex(256,64),gateT=[0,1,2].map(()=>canvasTex(512,256)),lowT=canvasTex(512,128),highT=canvasTex(512,128),postT=canvasTex(1024,512),canT=canvasTex(512,256),norenT=canvasTex(512,256),botT=canvasTex(256,64),bagT=canvasTex(128,128),neonT=canvasTex(1024,512);
 function drawName(s,dir){const {x,t}=nameT,a=at(s.line,s.i-dir),b=at(s.line,s.i+dir);x.fillStyle='#fbfbf6';x.fillRect(0,0,1024,256);x.fillStyle=LINES[s.line].c;x.fillRect(0,178,1024,50);x.textBaseline='middle';ring(x,s,96,88,62);x.fillStyle='#14171c';x.textAlign='center';fit(x,s.j,550,68,720,88);fit(x,s.r,550,140,720,44);
@@ -417,14 +427,15 @@ function viaduct(v){
   city(b,X,v,8.2);return[b.geos(),X]}
 const VIA=[0,1,2,3].map(viaduct),[gOA,xOA]=station(0,true),[gOB,xOB]=station(1,true);
 /* the night skyline far behind it all */
-const skyT=canvasTex(2048,1024);function drawSky(){const {x,t}=skyT,g=x.createLinearGradient(0,0,0,1024);g.addColorStop(0,'#141a3c');g.addColorStop(.5,'#2a2f66');g.addColorStop(.72,'#6a4a86');g.addColorStop(.84,'#b0607f');g.addColorStop(1,'#3a2c55');x.fillStyle=g;x.fillRect(0,0,2048,1024);let h=77;const R=()=>(h=(h*16807)%2147483647)/2147483647;x.fillStyle='#fff';for(let i=0;i<130;i++){x.globalAlpha=.25+R()*.6;x.fillRect(R()*2048,R()*520,2.4,2.4)}x.globalAlpha=1;
+const SKY=[0,{g:['#141a3c','#2a2f66','#6a4a86','#b0607f','#3a2c55'],far:'#4a3c74',near:'#2c2a58',stars:130,fog:0x2a2f66},{g:['#2b2a5e','#7a4580','#e0705c','#ffb35c','#6a3a55'],far:'#8f4a6e',near:'#4a2c58',stars:26,fog:0x7a4a72},{g:['#1b3360','#3f6fa0','#8fb4c8','#f6cfae','#4a6078'],far:'#6f8fac',near:'#3c5878',stars:14,fog:0x4a6f96}];
+function drawSky(P){const {x,t}=canvasTex(2048,1024),g=x.createLinearGradient(0,0,0,1024);[0,.5,.72,.84,1].forEach((p,i)=>g.addColorStop(p,P.g[i]));x.fillStyle=g;x.fillRect(0,0,2048,1024);let h=77;const R=()=>(h=(h*16807)%2147483647)/2147483647;x.fillStyle='#fff';for(let i=0;i<P.stars;i++){x.globalAlpha=.25+R()*.6;x.fillRect(R()*2048,R()*520,2.4,2.4)}x.globalAlpha=1;
   x.fillStyle='#fff6da';x.beginPath();x.arc(1330,300,46,0,7);x.fill();x.fillStyle='rgba(255,246,218,.14)';x.beginPath();x.arc(1330,300,74,0,7);x.fill();
-  for(const [c,lo,hi,w] of[['#4a3c74',90,230,46],['#2c2a58',50,175,60]])for(let X=-20;X<2060;){const W=w*(.6+R()),H=lo+R()*(hi-lo);x.fillStyle=c;x.fillRect(X,820-H,W,H+220);x.fillStyle='#ffd98f';for(let y=828-H;y<815;y+=13)for(let q=X+7;q<X+W-7;q+=11)if(R()<.3)x.fillRect(q,y,4,5);X+=W+2}
+  for(const [c,lo,hi,w] of[[P.far,90,230,46],[P.near,50,175,60]])for(let X=-20;X<2060;){const W=w*(.6+R()),H=lo+R()*(hi-lo);x.fillStyle=c;x.fillRect(X,820-H,W,H+220);x.fillStyle='#ffd98f';for(let y=828-H;y<815;y+=13)for(let q=X+7;q<X+W-7;q+=11)if(R()<.3)x.fillRect(q,y,4,5);X+=W+2}
   /* lattice tower */
-  const T=780,B=830,H=390;x.strokeStyle='#ff7a3c';x.lineWidth=6;x.beginPath();x.moveTo(T-74,B);x.quadraticCurveTo(T-16,B-150,T-5,B-H);x.moveTo(T+74,B);x.quadraticCurveTo(T+16,B-150,T+5,B-H);x.stroke();x.lineWidth=3;x.beginPath();for(let i=0;i<13;i++){const a=i/13,c=(i+1)/13,wa=74*(1-a)**2.3+4,wc=74*(1-c)**2.3+4;x.moveTo(T-wa,B-H*a);x.lineTo(T+wc,B-H*c);x.moveTo(T+wa,B-H*a);x.lineTo(T-wc,B-H*c)}x.stroke();x.fillStyle='#fff0d0';x.fillRect(T-27,B-165,54,20);x.fillRect(T-12,B-265,24,12);x.fillStyle='#ff7a3c';x.fillRect(T-2,B-H-46,4,48);t.needsUpdate=true}
-drawSky();
-const skyG=new T3.Group();for(const s of[-1,1]){const m=new T3.Mesh(new T3.PlaneGeometry(620,310),new T3.MeshBasicMaterial({map:skyT.t,fog:false,depthWrite:false}));m.position.set(0,92,s*225);m.rotation.y=s>0?Math.PI:0;m.renderOrder=-1;m.frustumCulled=false;skyG.add(m)}scene.add(skyG);
-const OUT=0x2a2f66;function setPlace(k){const o=!!LINES[k].loop,c=o?OUT:FOG;skyG.visible=o;scene.background.set(c);scene.fog.color.set(c);scene.fog.near=o?70:55;scene.fog.far=o?230:190}
+  const T=780,B=830,H=390;x.strokeStyle='#ff7a3c';x.lineWidth=6;x.beginPath();x.moveTo(T-74,B);x.quadraticCurveTo(T-16,B-150,T-5,B-H);x.moveTo(T+74,B);x.quadraticCurveTo(T+16,B-150,T+5,B-H);x.stroke();x.lineWidth=3;x.beginPath();for(let i=0;i<13;i++){const a=i/13,c=(i+1)/13,wa=74*(1-a)**2.3+4,wc=74*(1-c)**2.3+4;x.moveTo(T-wa,B-H*a);x.lineTo(T+wc,B-H*c);x.moveTo(T+wa,B-H*a);x.lineTo(T-wc,B-H*c)}x.stroke();x.fillStyle='#fff0d0';x.fillRect(T-27,B-165,54,20);x.fillRect(T-12,B-265,24,12);x.fillStyle='#ff7a3c';x.fillRect(T-2,B-H-46,4,48);t.needsUpdate=true;return t}
+for(let i=1;i<4;i++){SKY[i].t=drawSky(SKY[i]);ren.initTexture(SKY[i].t)}
+const skyG=new T3.Group();for(const s of[-1,1]){const m=new T3.Mesh(new T3.PlaneGeometry(620,310),new T3.MeshBasicMaterial({map:SKY[1].t,fog:false,depthWrite:false}));m.position.set(0,92,s*225);m.rotation.y=s>0?Math.PI:0;m.renderOrder=-1;m.frustumCulled=false;skyG.add(m)}scene.add(skyG);
+function setPlace(k){const o=LINES[k].out||0,c=o?SKY[o].fog:FOG;if(o)for(const m of skyG.children)m.material.map=SKY[o].t;skyG.visible=!!o;scene.background.set(c);scene.fog.color.set(c);scene.fog.near=o?70:55;scene.fog.far=o?230:190}
 const gBox=boxTunnel(),gTube=tubeTunnel(),[gSA,xSA]=station(0),[gSB,xSB]=station(1),BUSY=[station(0,false,true),station(1,false,true),station(0,true,true),station(1,true,true)];
 /* wall that closes the end of a platform; and the three-way junction */
 const cap=()=>{const b=new Build();for(const s of[-1,1])b.box('baked',s*8.2,4.4,-.2,5.6,9,.4,'#d8d5cb');b.box('baked',0,9.4,-.2,22,1.4,.4,'#b9b6ad');for(const s of[-1,1])b.box('accent',s*8.2,4.85,.03,5.6,.42,.06,'#fff');return groupOf(b.geos())};
@@ -618,7 +629,7 @@ const inStation=s=>{if(!R)return true;const p=R.prev,n=R.next;return s<p.s1&&s>=
 const rushAt=s=>!R||[R.next,R.prev].some(q=>q.rush&&s>=q.s0&&s<q.s1);
 let M0='G';
 const lineAt=s=>{if(!R)return M0;for(const q of[R.next,R.prev])if(s>=q.s0&&s<q.s1)return q.st.line;return R.line};
-const styleAt=s=>rushAt(s)?'b'+((LINES[lineAt(s)].loop?2:0)+((s/CH|0)%2+2)%2):inStation(s)?(LINES[lineAt(s)].loop?'p':'s')+(((s/CH|0)%2+2)%2):LINES[R?R.line:M0].loop?'v'+((s/CH|0)%4+4)%4:OLD.includes((R?R.line:M0)[0])?'box':'tube';
+const styleAt=s=>rushAt(s)?'b'+((LINES[lineAt(s)].out?2:0)+((s/CH|0)%2+2)%2):inStation(s)?(LINES[lineAt(s)].out?'p':'s')+(((s/CH|0)%2+2)%2):LINES[R?R.line:M0].out?'v'+((s/CH|0)%4+4)%4:OLD.includes((R?R.line:M0)[0])?'box':'tube';
 function newRun(){
   const h=startOf();clearAll();$('done').hidden=true;goalG.visible=wayG.visible=false;
   R={x:0,y:0,vy:0,lane:0,from:0,ground:0,roll:0,buf:0,rbuf:0,sq:0,coins:0,bonus:0,shield:false,mag:0,luck:0,zero:0,hang:0,sando:0,items:0,mis:SAVE.mode==='mission'?mission(SAVE.from,SAVE.to,planFrom(SAVE.from,SAVE.to).stops):null,won:0,stars:0,plan:0,rush:false,clean:true,combo:0,comboT:0,topCombo:0,tLane:-9,tJump:-9,tRoll:-9,msg:'',msgT:0,ghost:0,fare:50,route:[],fresh:0,stn:0,safe:0,busy:[-99,-99,-99],resv:[-99,-99,-99],genS:46,rows:0,lastItem:0,path:[],tut:!SAVE.seen,next:null,act:{},bend:0,dead:0,best:SAVE.best};
@@ -776,7 +787,7 @@ function draw(dt){
   for(const c of chunks){const a=c.n*CH-d;c.g.visible=ck0>0||a>-32;c.mob.visible=a<(R?130:90)&&rushAt(c.n*CH+1)}
   for(const c of chunks)if(c.mob.visible)c.mob.position.y=Math.abs(Math.sin(G.t*4+c.n))*.05;
   world.position.z=d;drawRush(d);
-  if(R&&!menu){const n=R.next,vis=n.s1-d<215&&!R.redraw;junction.visible=!!n.gate&&vis;const wl=n.gate&&n.way&&R.arr&&n.s1-d<130?wantLane():null;wayG.visible=wl!=null&&G.mode==='play';if(wl!=null){wayG.position.set(wl*LX,0,-(n.s1-40));wayG.children.forEach((m,i)=>m.material.opacity=.35+.65*Math.max(0,Math.sin(G.t*7-i*.8)));junction.frames.forEach((m,i)=>{const w=n.gate[i].want;m.color.set(w?'#ffd400':LINES[n.gate[i].line].c).multiplyScalar(w?.75+.25*Math.sin(G.t*7):.45)})}caps[0].visible=!LINES[R.line].loop&&(!n.gate&&vis||!!R.redraw&&R.seg===60&&d<70||d<60&&R.seg===60)}else{junction.visible=caps[0].visible=wayG.visible=goalG.visible=false}
+  if(R&&!menu){const n=R.next,vis=n.s1-d<215&&!R.redraw;junction.visible=!!n.gate&&vis;const wl=n.gate&&n.way&&R.arr&&n.s1-d<130?wantLane():null;wayG.visible=wl!=null&&G.mode==='play';if(wl!=null){wayG.position.set(wl*LX,0,-(n.s1-40));wayG.children.forEach((m,i)=>m.material.opacity=.35+.65*Math.max(0,Math.sin(G.t*7-i*.8)));junction.frames.forEach((m,i)=>{const w=n.gate[i].want;m.color.set(w?'#ffd400':LINES[n.gate[i].line].c).multiplyScalar(w?.75+.25*Math.sin(G.t*7):.45)})}caps[0].visible=!LINES[R.line].out&&(!n.gate&&vis||!!R.redraw&&R.seg===60&&d<70||d<60&&R.seg===60)}else{junction.visible=caps[0].visible=wayG.visible=goalG.visible=false}
   /* obstacles */
   for(let i=obs.length-1;i>=0;i--){const o=obs[i];if(o.fly){o.fly+=dt;const q=o.fly,z=1-q/.75;if(q>=.75){give(o.t,o.m);obs.splice(i,1)}else{o.m.position.set(o.x+o.dir*q*7,q*9,-(d+3+q*34));o.m.rotation.set(-q*4,0,-o.dir*q*7);o.m.scale.setScalar(z)}continue}const f=frontOf(o,d);o.m.position.z=-f;if(KIND[o.t]&&o.t!=='low'&&o.t!=='high')animate(o,f-d);if(o.mv&&!o.horn&&f-d<52){o.horn=true;if(G.mode==='play')sfx('horn')}if(f+o.len<d-14){give(o.t,o.m);obs.splice(i,1)}}
   for(let i=coins.length-1;i>=0;i--)if(coins[i].got||coins[i].s<d-10)coins.splice(i,1);
@@ -802,7 +813,7 @@ function draw(dt){
   ren.render(scene,cam)}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- interface ---------- */
-const ringH=(s,only)=>`<span class="ring${LINES[s.line].loop?' sq':''}" style="--c:${LINES[s.line].c}">${only?s.line:`<b>${s.code.match(/\D+/)[0]}</b><i>${s.code.match(/\d+/)[0]}</i>`}</span>`;
+const ringH=(s,only)=>`<span class="ring${s.line[0]==='J'?' sq':''}" style="--c:${LINES[s.line].c}">${only?s.line:`<b>${s.code.match(/\D+/)[0]}</b><i>${s.code.match(/\d+/)[0]}</i>`}</span>`;
 function stampSvg(s){const L=LINES[s.line],n=s.j.length,f=n>6?15:n>4?20:n>3?25:30;return`<svg viewBox="0 0 160 160" role="img" aria-label="${s.r} stamp"><g transform="rotate(-9 80 80)" fill="none" stroke="${L.c}"><circle cx="80" cy="80" r="74" fill="#fffef8" stroke-width="7"/><circle cx="80" cy="80" r="63" stroke-width="2"/><g stroke-width="4"><rect x="59" y="24" width="42" height="37" rx="8"/><path d="M59 45h42M80 24v21M66 61l-7 8M94 61l7 8"/></g><circle cx="68" cy="53" r="2.5" fill="${L.c}"/><circle cx="92" cy="53" r="2.5" fill="${L.c}"/><path d="M20 72h120M20 108h120" stroke-width="3"/><g fill="#14171c" stroke="none" text-anchor="middle" font-weight="800"><text x="80" y="${90+f*.36}" font-size="${f}">${s.j}</text><text x="80" y="127" font-size="16">${s.code}</text></g></g></svg>`}
 let stT;function getStamp(s,quiet){R.route.push(s);const n=!SAVE.stamps[s.code];if(n){SAVE.stamps[s.code]=1;R.fresh++;R.bonus+=500;save()}if(quiet)return;const e=$('stamp');e.innerHTML=stampSvg(s);e.hidden=false;e.className='';void e.offsetWidth;e.className='in';sfx('stamp');clearTimeout(stT);stT=setTimeout(()=>e.hidden=true,2100)}
 function hudNext(){const s=R.next.st;$('nr').outerHTML=ringH(s).replace('<span ','<span id="nr" ');$('nn').textContent=s.r;$('nl').textContent=(R.arr?(R.next.goal&&!R.next.done?'Arriving at ':R.next.gate?'Pick your tunnel ':'Now passing '):'Next ')+s.j;guideUi();const g=$('gate');g.hidden=!(R.arr&&R.next.gate&&!(R.next.goal&&!R.next.done));if(!g.hidden)g.innerHTML=R.next.gate.map(o=>`<div data-w="${o.want?1:''}" style="--c:${LINES[o.line].c}">${o.want?'<em>This way</em>':''}${ringH({line:o.line},1)}<br>${toward(o.line,o.dir).r}</div>`).join('')}
@@ -840,7 +851,7 @@ function flash(c){const f=$('flash');f.style.background=c;f.style.transition='no
 function show(...ids){for(const i of['home','menu','hud','pz','over','book','find'])$(i).hidden=!ids.includes(i)}
 let base='home';
 function menu(){G.mode='menu';G.cm=1;clearAll();R=null;G.dist=0;for(const c of chunks)c.n=null;for(const s of sparks)s.t=0;for(let i=0;i<NS;i++)spM.setMatrixAt(i,ZERO);spM.instanceMatrix.needsUpdate=true;spin.rotation.set(0,0,0);base='home';show('home');$('home').className='';void $('home').offsetWidth;$('home').className='in';menuUi()}
-function menuUi(){const mi=SAVE.mode==='mission',h=startOf(),st=LINES[h.line].st[h.i],e=term(h.line,h.dir);if(M0!==h.line){M0=h.line;for(const c of chunks)c.n=null}setAccent(h.line);drawName(st,h.dir);drawLed(h.line,h.dir);missionUi();$('bl').textContent=st.r;$('br').textContent=mi?SAVE.to:e.r;$('from').textContent=`Start at ${st.r}, ${LINES[h.line].n} Line${LINES[h.line].loop?', above ground':''}`;
+function menuUi(){const mi=SAVE.mode==='mission',h=startOf(),st=LINES[h.line].st[h.i],e=term(h.line,h.dir);if(M0!==h.line){M0=h.line;for(const c of chunks)c.n=null}setAccent(h.line);drawName(st,h.dir);drawLed(h.line,h.dir);missionUi();$('bl').textContent=st.r;$('br').textContent=mi?SAVE.to:e.r;$('from').textContent=`Start at ${st.r}, ${LINES[h.line].n} Line${LINES[h.line].out?', above ground':''}`;
   $('chars').innerHTML=SHOWN.map(i=>[CHARS[i],i]).map(([c,i])=>`<button id="ch${i}" data-i="${i}" aria-pressed="${i===SAVE.ch}">${c[0]}</button>`).join('');
   $('lines').innerHTML=Object.keys(HUB).map(k=>`<button id="ln${k}" data-k="${k}" aria-label="${LINES[k].n} Line" aria-pressed="${k===SAVE.line}">${ringH({line:k},1)}</button>`).join('');
   $('bookb').textContent=`Stamp book, ${stampCount()} of ${TOTAL}`+(SAVE.best?` · best ${SAVE.best.toLocaleString('en')}`:'');muteUi();homeUi()}
@@ -858,7 +869,7 @@ $('board').onclick=()=>{base='menu';show('menu');menuUi();$('start').focus({prev
 function missionUi(){const mi=SAVE.mode==='mission';$('mm').setAttribute('aria-pressed',mi);$('mf').setAttribute('aria-pressed',!mi);$('mbox').hidden=!mi;$('fbox').hidden=mi;
   $('intro').textContent=mi?'The trains are full, so run to your station and follow the yellow signs to change lines. Each arrival brings the next mission.':`The trains are full, so run the tracks. Change lines at interchanges and collect all ${TOTAL} station stamps.`;
   for(const [id,n] of[['sfrom',SAVE.from],['sto',SAVE.to]])$(id).innerHTML=`<b>${n}</b><small lang="ja">${AT[n][0].j}</small>`;
-  if(!mi)return;const p=planFrom(SAVE.from,SAVE.to);$('trip').innerHTML=p.legs.map((l,i)=>`<li>${ringH({line:l.line},1)}<span>${stops(l.n)} to <b>${l.to.r}</b>${p.legs[i+1]&&p.legs[i+1].from.r!==l.to.r?`, walk to ${p.legs[i+1].from.r}`:''}</span></li>`).join('');
+  if(!mi)return;const p=planFrom(SAVE.from,SAVE.to);$('trip').innerHTML=p.legs.map((l,i)=>`<li>${ringH({line:l.line},1)}<span>${!i&&l.from.r!==SAVE.from?`Start at ${l.from.r}, a short walk away. `:''}${stops(l.n)} to <b>${l.to.r}</b>${p.legs[i+1]&&p.legs[i+1].from.r!==l.to.r?`, walk to ${p.legs[i+1].from.r}`:''}</span></li>`).join('');
   $('tsum').textContent=`${stops(p.stops)}, ${p.changes===0?'no changes':p.changes===1?'1 change':p.changes+' changes'}, about ${Math.max(1,Math.round(p.stops*17/60))} min`+(SAVE.done?`. ${SAVE.done} ${SAVE.done===1?'mission':'missions'} done`:'')}
 $('mm').onclick=()=>{SAVE.mode='mission';save();menuUi()};$('mf').onclick=()=>{SAVE.mode='free';save();menuUi()};
 /* station search: English, Japanese (kanji or kana) or a station number, forgiving about spelling */
