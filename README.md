@@ -2,7 +2,7 @@
 
 ラッシュアワーランナー
 
-Every train in Tokyo is packed, so run the tracks to your station instead. A 3D runner for phones and computers, set on the Tokyo subway and nine JR lines, including the Yamanote, Chuo and Keihin-Tohoku.
+Every train in Tokyo is packed, so run the tracks to your station instead. A 3D runner for phones and computers, set on the Tokyo subway, nine JR lines including the Yamanote, Chuo and Keihin-Tohoku, and the lines to Haneda and Narita airports.
 
 **Play:** https://rajieluo.github.io/rush-hour-runner/ (once GitHub Pages is turned on for this repository)
 
