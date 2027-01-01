@@ -288,8 +288,14 @@ function choose(from,srcs){const o=reach(srcs),K=Object.keys(o).filter(n=>n!==fr
   return pick(NAMES.filter(n=>n!==from))}
 const shuffleTo=from=>{const o=[];for(const q of AT[from])for(const d of[1,-1])if(at(q.line,q.i+d))o.push({line:q.line,i:q.i,dir:d,c:0});return choose(from,o)};
 /* ---------- renderer ---------- */
-const ren=new T3.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-let pr=Math.min(devicePixelRatio||1,2);ren.setPixelRatio(pr);$('stage').append(ren.domElement);
+const ren=new T3.WebGLRenderer({antialias:true,powerPreference:matchMedia('(pointer:coarse)').matches?'low-power':'high-performance'});
+/* battery: phones draw at most 1.6 pixels per point, which looks the same at arm's length and is a third fewer pixels than 2 */
+let pr=Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.6:2);ren.setPixelRatio(pr);
+/* battery: draw near things first, so that the graphics chip skips whatever they hide instead of painting it twice */
+ren.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||a.z-b.z||a.id-b.id);
+/* battery: hidden things (unused tunnel pieces, spare obstacles) need no positions worked out. They catch up when shown */
+{const f=T3.Object3D.prototype.updateMatrixWorld;T3.Object3D.prototype.updateMatrixWorld=function(force){if(this.visible)f.call(this,force)}}
+$('stage').append(ren.domElement);
 const scene=new T3.Scene(),FOG=0x151a29;scene.background=new T3.Color(FOG);scene.fog=new T3.Fog(FOG,55,190);
 const cam=new T3.PerspectiveCamera(62,1,.2,260);
 scene.add(new T3.HemisphereLight(0xffffff,0x6a6f8a,2.5));
@@ -576,7 +582,7 @@ function trainGeo(cars,moving){
   const G=groupOf(b.geos(),X);
   if(moving){for(const s of[-.88,.88])G.add(plane(2.6,2.6,haloM,s,.95,.5));const f=plane(4,9,haloM,0,.34,5);f.rotation.x=-Math.PI/2;G.add(f)}
   G.children.forEach(m=>m.frustumCulled=false);return G}
-const lowGeo=()=>{const b=new Build();for(const s of[-.9,.9]){b.box('obj',s,.5,0,.12,1,.12,'#e9e9e4');b.box('obj',s,.06,0,.2,.12,.8,'#e9e9e4');b.add('glow',new T3.SphereGeometry(.13,10,8),s,1.13,0,'#ff5a1f')}b.box('obj',0,.68,0,2.2,.56,.1,'#ffd400');const g=groupOf(b.geos(),[plane(2.2,.56,lowM,0,.68,.06)]);const h=plane(2.6,1.4,shM,0,.33,0);h.rotation.x=-Math.PI/2;g.add(h);return g};
+const lowGeo=()=>{const b=new Build();for(const s of[-.9,.9]){b.box('obj',s,.5,0,.12,1,.12,'#e9e9e4');b.box('obj',s,.06,0,.2,.12,.8,'#e9e9e4');b.add('glow',new T3.SphereGeometry(.13,10,8),s,1.13,0,'#ff5a1f')}b.box('obj',0,.68,0,2.2,.56,.1,'#ffd400');const g=groupOf(b.geos(),[plane(2.2,.56,lowM,0,.68,.075)]);const h=plane(2.6,1.4,shM,0,.33,0);h.rotation.x=-Math.PI/2;g.add(h);return g};
 const highGeo=()=>{const b=new Build();for(const s of[-1.12,1.12]){b.box('obj',s,1.75,0,.14,3.5,.14,'#d9dce0');b.box('obj',s,.06,0,.24,.12,.8,'#d9dce0')}b.box('obj',0,1.92,0,2.2,1.05,.22,'#d3121a');b.box('obj',0,3,0,2.3,.14,.14,'#d9dce0');for(let i=-4;i<5;i++)b.box('obj',i*.25,1.34,.02,.13,.14,.24,i%2?'#14171c':'#ffd400');const g=groupOf(b.geos(),[plane(2.2,.55,highM,0,2.05,.13)]);return g};
 /* lost luggage: jump */
 const bagsGeo=()=>{const b=new Build();const bag=(x,z,w,h,d,c,k,ry)=>{b.box('obj',x,.34+h/2,z,w,h,d,c,1,ry);for(const e of[-.25,0,.25])b.box('obj',x+e*w*Math.cos(ry),.34+h/2,z-e*w*Math.sin(ry),.05,h*.98,d+.05,k,1,ry);b.box('obj',x,.34+h+.07,z,w*.4,.05,.06,'#2b2f38',1,ry);for(const e of[-.36,.36])b.box('obj',x+e*w,.29,z,.1,.12,d*.9,'#15171c',1,ry)};
@@ -683,8 +689,10 @@ spin.position.y=.8;
 const chaser=MAKE.m1();chaser.rotation.y=Math.PI;scene.add(chaser);
 /* ---------- sound: everything is synthesised ---------- */
 let AC,out,mus,noise,sAt=0,sI=0;
-function audio(){if(AC){if(AC.state==='suspended')AC.resume().catch(()=>{});return}
-  try{const A=window.AudioContext||window.webkitAudioContext;AC=new A();out=AC.createGain();out.gain.value=SAVE.mute?0:.8;const c=AC.createDynamicsCompressor();out.connect(c);c.connect(AC.destination);mus=AC.createGain();mus.gain.value=.4;mus.connect(out);noise=AC.createBuffer(1,AC.sampleRate*.4,AC.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AC.resume().catch(()=>{})}catch{AC=null}}
+/* the sound system uses power even when silent, so it sleeps while muted, paused or on the results screen */
+const wake=()=>{if(AC&&!SAVE.mute&&G.mode!=='pause'&&!G.rest)AC.resume().catch(()=>{})},hush=()=>{if(AC)AC.suspend().catch(()=>{})};
+function audio(){if(AC){wake();return}
+  try{const A=window.AudioContext||window.webkitAudioContext;AC=new A();out=AC.createGain();out.gain.value=SAVE.mute?0:.8;const c=AC.createDynamicsCompressor();out.connect(c);c.connect(AC.destination);mus=AC.createGain();mus.gain.value=.4;mus.connect(out);noise=AC.createBuffer(1,AC.sampleRate*.4,AC.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;if(SAVE.mute)hush();else wake()}catch{AC=null}}
 function tone(f,t,d,v,type='triangle',to=out,f2){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(to);o.start(t);o.stop(t+d+.03)}
 function hiss(t,d,v,hp,to=out,type='highpass'){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise;f.type=type;f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(f);f.connect(g);g.connect(to);s.start(t);s.stop(t+d)}
 const hz=n=>440*2**((n-69)/12);let coinRun=0,coinT=0;
@@ -814,7 +822,7 @@ stage.addEventListener('pointermove',e=>{if(!tp||e.pointerId!==tp.id)return;cons
 for(const n of['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(n,e=>{if(tp&&e.pointerId===tp.id)tp=null});
 document.addEventListener('touchmove',e=>{if(!e.target.closest('.modal,#menu'))e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.mode==='play')pause();else if(AC)AC.suspend().catch(()=>{})}else if(AC&&G.mode!=='pause')AC.resume().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.mode==='play')pause();else hush()}else wake()});
 /* ---------- simulation ---------- */
 const GRAV=34,JUMP=12.3;
 const roof=(o,d)=>o.t==='ramp'?clamp((d-o.s)/RAMP,0,1)*TOP:TOP;
@@ -893,7 +901,7 @@ function pose(dt){
   p.hips.position.y=.88+(air?0:Math.abs(c)*.09);p.head.rotation.x=.16;
   if(p.tie)p.tie.forEach((t,i)=>t.rotation.x=(i?.0:-.25)+Math.sin(phase*1.3-i*.9)*.24);if(p.tail){p.tail.rotation.z=s*.3;p.tail.rotation.x=(G.mode==='menu'?0:-.1)+c*.12}
 }
-let vw=1,vh=1;function size(){vw=stage.clientWidth||innerWidth;vh=stage.clientHeight||innerHeight;ren.setSize(vw,vh,false);cam.aspect=vw/vh}
+let vw=1,vh=1;function size(){vw=stage.clientWidth||innerWidth;vh=stage.clientHeight||innerHeight;ren.setSize(vw,vh,false);cam.aspect=vw/vh;G.stale=true}
 addEventListener('resize',size);size();
 const eP=new T3.Vector3(),eL=new T3.Vector3();
 function draw(dt){
@@ -925,7 +933,7 @@ function draw(dt){
   cam.position.copy(eP);cam.lookAt(eL);if(!menu){const w=drinks()&&(R.zero>0||R.hang>0)?1:0;G.sway=lerp(G.sway||0,w,Math.min(1,dt*3));if(!calm&&G.sway>.01)cam.rotateZ(Math.sin(G.t*2.3)*.075*G.sway)}const wide=vw>760;if(!wide){if(!$('menu').hidden)G.fr=[0,clamp($('menu').offsetTop/vh,.2,.8)];else if(!$('home').hidden)G.fr=[$('pitch').getBoundingClientRect().bottom/vh,$('dock').getBoundingClientRect().top/vh]}const fr=G.fr||[0,.4],free=Math.max(.16,fr[1]-fr[0]),mid=(fr[0]+fr[1])/2;cam.fov=lerp(tall?74:62,wide?46:Math.atan(3.05/free/2/rad)*114.6,e)+(menu?0:(R.v||0)*.12*(1-e))+(calm?0:(G.kick||0)*7);G.kick=Math.max(0,(G.kick||0)-dt*3);
   if(e>.001)cam.setViewOffset(vw,vh,wide?-vw*.2*e:0,wide?0:vh*(.5-mid)*e,vw,vh);else if(cam.view&&cam.view.enabled)cam.clearViewOffset();cam.updateProjectionMatrix();
   const bx=menu?0:(R.bend||0)*(1-e)*(inStation(d)?.35:1);uBend.value.x+=(bx-uBend.value.x)*Math.min(1,dt*.9);uBend.value.y+=((menu?0:-.00022)-uBend.value.y)*Math.min(1,dt);
-  ren.render(scene,cam)}
+  G.stale=false;ren.render(scene,cam)}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- interface ---------- */
 const ringH=(s,only)=>`<span class="ring${s.line[0]==='J'?' sq':''}" style="--c:${LINES[s.line].c}">${only?LINES[s.line].tag||s.line:`<b>${s.code.match(/\D+/)[0]}</b><i>${s.code.match(/\d+/)[0]}</i>`}</span>`;
@@ -965,13 +973,13 @@ let hT=0,lastPow='';function hud(){
 function flash(c){const f=$('flash');f.style.background=c;f.style.transition='none';f.style.opacity=.92;void f.offsetWidth;f.style.transition='opacity .45s ease-out';f.style.opacity=0}
 function show(...ids){for(const i of['home','menu','hud','pz','over','book','find','open'])$(i).hidden=!ids.includes(i)}
 let base='home';
-function menu(){G.mode='menu';G.cm=1;clearAll();R=null;G.dist=0;for(const c of chunks)c.n=null;for(const s of sparks)s.t=0;for(let i=0;i<NS;i++)spM.setMatrixAt(i,ZERO);spM.instanceMatrix.needsUpdate=true;spin.rotation.set(0,0,0);base='home';show('home');$('home').className='';void $('home').offsetWidth;$('home').className='in';menuUi()}
+function menu(){G.mode='menu';G.rest=false;wake();G.cm=1;clearAll();R=null;G.dist=0;for(const c of chunks)c.n=null;for(const s of sparks)s.t=0;for(let i=0;i<NS;i++)spM.setMatrixAt(i,ZERO);spM.instanceMatrix.needsUpdate=true;spin.rotation.set(0,0,0);base='home';show('home');$('home').className='';void $('home').offsetWidth;$('home').className='in';menuUi()}
 function menuUi(){const mi=SAVE.mode==='mission',h=startOf(),st=LINES[h.line].st[h.i],e=term(h.line,h.dir);if(M0!==h.line||MI!==h.i){M0=h.line;MI=h.i;for(const c of chunks)c.n=null}setAccent(h.line);drawName(st,h.dir);drawLed(h.line,h.dir);missionUi();$('bl').textContent=brief(st.r);$('br').textContent=brief(mi?SAVE.to:e.r);$('from').textContent=`Start at ${st.r}, ${lineName(h.line)}${outAt(h.line,h.i)?', above ground':''}`;
   $('chars').innerHTML=SHOWN.map(i=>[CHARS[i],i]).map(([c,i])=>`<button id="ch${i}" data-i="${i}" aria-pressed="${i===SAVE.ch}">${c[0]}</button>`).join('');
   $('lines').innerHTML=Object.keys(HUB).map(k=>`<button id="ln${k}" data-k="${k}" aria-label="${LINES[k].n} Line" aria-pressed="${k===SAVE.line}">${ringH({line:k},1)}</button>`).join('');
   $('bookb').textContent=`Stamp book, ${stampCount()} of ${TOTAL}`+(SAVE.best?` · best ${SAVE.best.toLocaleString('en')}`:'');muteUi();homeUi()}
 const muteUi=()=>{$('muteh').textContent=SAVE.mute?'Sound off':'Sound on';$('mute').textContent=SAVE.mute?'Sound off':'Sound on';$('mute2').textContent=SAVE.mute?'Turn sound on':'Turn sound off'};
-function toggleMute(){SAVE.mute=!SAVE.mute;audio();if(out)out.gain.value=SAVE.mute?0:.8;save();muteUi()}
+function toggleMute(){SAVE.mute=!SAVE.mute;audio();if(out)out.gain.value=SAVE.mute?0:.8;save();if(SAVE.mute)hush();muteUi()}
 /* opening screen */
 const ARW='<svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h20M15 1l6 5-6 5"/></svg>';
 function homeUi(){const h=startOf(),st=LINES[h.line].st[h.i],p=SAVE.mode==='mission'?planFrom(SAVE.from,SAVE.to):null,via=p&&p.legs.slice(1).map(l=>l.from.r);
@@ -1026,18 +1034,18 @@ $('find').addEventListener('keydown',e=>{const L=[...$('fr').children],i=L.index
 $('shuf').onclick=()=>{SAVE.from=pick(NAMES);SAVE.to=shuffleTo(SAVE.from);save();menuUi()};
 $('chars').onclick=e=>{const b=e.target.closest('button');if(b){setChar(+b.dataset.i);save();menuUi();$('ch'+SAVE.ch).focus({preventScroll:true})}};
 $('lines').onclick=e=>{const b=e.target.closest('button');if(b){SAVE.line=b.dataset.k;save();menuUi();$('ln'+SAVE.line).focus({preventScroll:true})}};
-function start(){audio();show('hud');$('stamp').hidden=$('hint').hidden=$('near').hidden=true;spin.rotation.set(0,0,0);G.cm=G.mode==='menu'?1:.5;$('over').className='modal';const first=G.mode==='menu';newRun();G.mode='play';gen();document.activeElement?.blur();hudNext();if(first)openScene(R.prev.st)}
-$('start').onclick=$('go').onclick=start;$('again').onclick=start;$('tomenu').onclick=menu;$('quit').onclick=()=>{bank();if(AC)AC.resume().catch(()=>{});menu()};
+function start(){G.rest=false;audio();show('hud');$('stamp').hidden=$('hint').hidden=$('near').hidden=true;spin.rotation.set(0,0,0);G.cm=G.mode==='menu'?1:.5;$('over').className='modal';const first=G.mode==='menu';newRun();G.mode='play';hudT=1;gen();document.activeElement?.blur();hudNext();if(first)openScene(R.prev.st)}
+$('start').onclick=$('go').onclick=start;$('again').onclick=start;$('tomenu').onclick=menu;$('quit').onclick=()=>{bank();menu()};
 $('mute').onclick=$('mute2').onclick=$('muteh').onclick=toggleMute;
 $('keys').textContent=touch?'Swipe left or right to change lanes, up to jump, down to roll.':'Arrow keys or WASD to move, space to jump, P to pause, M for sound. Swiping works too.';
-function pause(){if(G.mode!=='play')return;G.mode='pause';if(AC)AC.suspend().catch(()=>{});show('hud','pz');$('resume').focus()}
-function resume(){G.mode='play';last=0;if(AC)AC.resume().catch(()=>{});show('hud');document.activeElement?.blur()}
+function pause(){if(G.mode!=='play')return;G.mode='pause';hush();show('hud','pz');$('resume').focus()}
+function resume(){G.mode='play';last=0;wake();show('hud');document.activeElement?.blur()}
 $('pause').onclick=pause;$('resume').onclick=resume;
 function bank(){const s=score();if(s>SAVE.best)SAVE.best=s;save();return s}
-function showOver(){const old=R.best,s=bank();$('oh').textContent=s>old?'New best run':`Run ended near ${R.next.st.r}`;if(R.arr===false&&G.dist<R.seg+20&&s<=old)$('oh').textContent=`Run ended near ${LINES[R.line].st[R.at].r}`;$('os').textContent=s.toLocaleString('en');$('od').textContent=Math.floor(G.dist).toLocaleString('en');$('on').textContent=R.route.length;
+function showOver(){G.overAt=performance.now();const old=R.best,s=bank();$('oh').textContent=s>old?'New best run':`Run ended near ${R.next.st.r}`;if(R.arr===false&&G.dist<R.seg+20&&s<=old)$('oh').textContent=`Run ended near ${LINES[R.line].st[R.at].r}`;$('os').textContent=s.toLocaleString('en');$('od').textContent=Math.floor(G.dist).toLocaleString('en');$('on').textContent=R.route.length;
   $('ob').textContent=(HITBY[R.by]?`Stopped by ${HITBY[R.by]}. `:'')+(R.won?`${R.won} ${R.won===1?'mission':'missions'} done with ${R.stars} of ${R.won*3} stars. `:'')+(R.mis?(togo()?`${stops(togo())} short of ${R.mis.to}. `:`You were already at ${R.mis.to}. `):'')+(R.topCombo>1?`Best streak: ${R.topCombo} near misses. `:'')+(R.fresh?`${R.fresh} new ${R.fresh===1?'stamp':'stamps'}, ${stampCount()} of ${TOTAL} in the book.`:`${stampCount()} of ${TOTAL} stamps in the book.`)+(s>old?'':` Best score ${old.toLocaleString('en')}.`);
   $('route').innerHTML=(R.route.length>18?'<span style="align-self:center">…</span>':'')+R.route.slice(-18).map(q=>ringH(q)).join('');$('again').textContent=R.mis?`Run to ${R.mis.to} again`:'Run again';const f=$('fare');f.hidden=R.coins<R.fare;f.textContent=`Keep running for ${R.fare} coins`;$('again').className=f.hidden?'go':'alt';show('over');(f.hidden?$('again'):f).focus()}
-$('fare').onclick=()=>{if(R.coins<R.fare)return;R.coins-=R.fare;R.fare*=2;if(R.mis)R.mis.falls++;R.dead=0;R.ghost=2.6;R.vy=0;R.y=R.ground;R.roll=0;R.buf=R.rbuf=0;R.slow=0;spin.rotation.set(0,0,0);G.mode='play';last=0;show('hud');hudNext();sfx('power');document.activeElement?.blur()};
+$('fare').onclick=()=>{if(R.coins<R.fare)return;R.coins-=R.fare;R.fare*=2;if(R.mis)R.mis.falls++;R.dead=0;R.ghost=2.6;R.vy=0;R.y=R.ground;R.roll=0;R.buf=R.rbuf=0;R.slow=0;spin.rotation.set(0,0,0);G.mode='play';G.rest=false;wake();last=0;hudT=1;show('hud');hudNext();sfx('power');document.activeElement?.blur()};
 $('bookh').onclick=$('bookb').onclick=()=>{$('bh').textContent=`Stamp book, ${stampCount()} of ${TOTAL}`;$('pages').innerHTML=Object.values(LINES).map(L=>`<h3>${ringH({line:L.k},1)}${lineName(L.k)}, ${L.st.filter(s=>SAVE.stamps[s.code]).length} of ${L.st.length}</h3><div class="cells" style="--c:${L.c}">${L.st.map(s=>{const g=SAVE.stamps[s.code];return`<div class="${g?'got':''}">${g?stampSvg(s):`<b>${s.code}</b>`}<b lang="ja">${s.j}</b>${s.r}</div>`}).join('')}</div>`).join('');show(base,'book');$('bookx').focus()};
 function closeBook(){show(base);$(base==='home'?'bookh':'bookb').focus()}$('bookx').onclick=closeBook;
 /* ---------- opening scenes: a landmark outside the first station, then into the entrance ---------- */
@@ -1211,17 +1219,25 @@ function drawScene(dt){const S=IN;G.t+=dt;S.t+=dt;if(S.t>=S.end)return closeScen
   cam.position.copy(eP);cam.lookAt(eL);cam.fov=tall?74:62;cam.updateProjectionMatrix();ren.render(scene,cam)}
 $('open').onclick=closeScene;
 /* ---------- loop ---------- */
-let last=0,slowN=0,frames=0;
+let last=0,seen=0,hudT=1,slowN=0,frames=0;
 function tick(dt){
   if(IN)return drawScene(dt);
   if(G.mode==='menu'){G.dist+=dt*11;if(G.dist>4000)G.dist-=4000}
-  else if(G.mode==='play'){if(G.cm>.5)R.v=speedAt(0);let n=Math.max(1,Math.ceil(dt*120));for(let i=0;i<n&&G.mode==='play';i++)step(dt/n);hud()}
+  else if(G.mode==='play'){if(G.cm>.5)R.v=speedAt(0);let n=Math.max(1,Math.ceil(dt*120));for(let i=0;i<n&&G.mode==='play';i++)step(dt/n);if((hudT+=dt)>.045||G.mode!=='play'){hudT=0;hud()}}
   else if(G.mode==='dead'){R.vy-=26*dt;R.y=Math.max(R.ground,R.y+R.vy*dt)}
   draw(dt)}
-function loop(t){requestAnimationFrame(loop);if(window.__hold)return;const raw=last?(t-last)/1000:1/60;last=t;const dt=clamp(raw,0,.05);
+/* battery: nothing moves behind a pause, the results, the station search or the stamp book, so nothing is drawn there */
+const resting=t=>{if(G.mode==='pause'||G.mode==='play'&&document.hidden||!$('book').hidden||!$('find').hidden)return true;
+  if($('over').hidden||t-G.overAt<600)return false;if(!G.rest){G.rest=true;hush()}return true};
+function loop(t){if(window.__hold)return requestAnimationFrame(loop);
+  if(resting(t)){last=seen=0;if(G.stale&&!document.hidden)draw(0);return setTimeout(()=>requestAnimationFrame(loop),80)}
+  requestAnimationFrame(loop);
   /* slow devices: lower the resolution in steps, then leave out the painted detail */
-  frames++;if(raw<.3)slowN+=raw>.024?1:-.5;slowN=Math.max(0,slowN);if(frames>90&&slowN>70&&!uPlain.value){if(pr>1){pr=Math.max(1,pr-.35);ren.setPixelRatio(pr);size()}else uPlain.value=1;slowN=0}
-  if(G.mode==='pause'||G.mode==='play'&&document.hidden)return;tick(dt)}
+  const gap=seen?(t-seen)/1000:0;seen=t;
+  frames++;if(gap<.3)slowN+=gap>.024?1:-.5;slowN=Math.max(0,slowN);if(frames>90&&slowN>70&&!uPlain.value){if(pr>1){pr=Math.max(1,pr-.35);ren.setPixelRatio(pr);size()}else uPlain.value=1;slowN=0}
+  /* battery: 60 pictures a second in a run even on 120 Hz screens, 30 on the menu. The 4 ms allow for uneven timing */
+  if(last&&t-last<1000/(G.mode==='menu'?30:60)-4)return;
+  const dt=clamp(last?(t-last)/1000:1/60,0,.05);last=t;tick(dt)}
 setChar(SAVE.ch);drawFixed();menu();draw(0);$('load').remove();requestAnimationFrame(loop);
 /* sign lettering redraws once the Japanese font arrives */
 if(document.fonts){const all=Object.values(LINES).map(l=>l.s+l.j).join('')+'到着すみません内回り外回りカラオケ喫茶店まんがすし薬ホテル居酒屋清掃中忘れ物強ゼロ方面工事中頭上注意富士山ラーメンお花見迷い猫通勤ラッシュアワーランナー走れ!満員雷門ようこそ';document.fonts.load('800 40px "M PLUS 1p"',all).then(()=>{drawFixed();if(G.mode==='menu')menuUi();else if(R){R.redraw?drawName(R.prev.st,R.prev.dir):useStation();drawLed(R.line,R.dir)}}).catch(()=>{})}
