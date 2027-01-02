@@ -98,6 +98,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .card{width:100%;max-width:400px;background:var(--paper);border-radius:4px;padding:22px 20px 20px;box-shadow:0 8px 0 #0006;margin:auto}
 .card h2{font-size:36px}
 .card .sub{font-size:18px;color:var(--red);margin-top:6px}
+input{font:inherit;font-size:18px;color:inherit;background:#fffaf0;border:2px solid #c8b184;border-radius:8px;min-height:50px;padding:6px 12px;width:100%;-webkit-user-select:text;user-select:text}input:focus{outline:3px solid var(--gold);outline-offset:1px}
+#tJ{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:4px 10px;margin-top:16px}#tJ label{grid-column:1/-1}#tJ .btn{margin:0;min-height:50px}#tC{text-transform:uppercase;letter-spacing:5px;font-size:22px}#tC::placeholder{color:#cbb98f}#tN{margin-top:14px}
+#tQ{display:flex;gap:16px;align-items:center;margin-top:16px}#tI{width:148px;height:148px;flex:none;image-rendering:pixelated;border-radius:6px;background:#fff}#tQ b{display:block;font-size:46px;letter-spacing:3px;font-weight:400;line-height:1.1}
 #tL{display:grid;gap:8px;margin:14px 0 0}#tH{font-weight:500;margin-top:12px;line-height:1.4}.mate{display:flex;gap:10px;align-items:center;min-height:44px;padding:4px 10px;background:#efdfbd;border-radius:6px;text-align:left;width:100%}.mate i{width:20px;height:20px;border-radius:50%;flex:none}button.mate{background:var(--gold)}button:disabled{opacity:.55}
 .card ul{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
 .card li{display:flex;gap:10px;align-items:center;font-weight:500;line-height:1.3}
@@ -131,7 +134,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 <section id="brief" class="scr dim" hidden><div class="card"><h2 id="bT"></h2><p class="sub" id="bS"></p><ul id="bL"></ul><div class="goal" id="bG"></div><button class="btn" id="bGo">Open the shop</button><button class="btn alt" id="bNo">Back</button></div></section>
 <section id="paused" class="scr dim" hidden><div class="card"><h2>Short break</h2><ul><li>Tap a station and the cook walks there and uses it. Tap ahead and up to three jobs line up.</li><li>Tap the floor to drop what you're doing and move.</li><li>Keyboard: arrows or WASD to move, Space to use, P to pause. With two cooks: WASD and Space, arrows and Enter.</li></ul><button class="btn" id="pGo">Back to work</button><button class="btn alt" id="pRe">Restart the night</button><button class="btn alt" id="pNo">Leave the shop</button></div></section>
 <section id="done" class="scr dim" hidden><div class="card"><h2 id="dT"></h2><div id="big"></div><div id="rows"></div><div id="total"><span id="dW">Takings</span><b class="hand" id="dY"></b></div><p class="sub" id="dS"></p><button class="btn" id="dGo"></button><button class="btn alt" id="dRe">Play again</button><button class="btn alt" id="dNo">All nights</button></div></section>
-<section id="team" class="scr dim" hidden><div class="card"><h2 id="tT">Play together</h2><p class="sub" id="tS" role="status"></p><div id="tL"></div><p id="tH"></p><button class="btn" id="tP">Pick a night</button><button class="btn" id="tO">Open an online shop</button><button class="btn alt" id="tK">Two cooks, one keyboard</button><button class="btn alt" id="tX">Back</button></div></section>
+<section id="team" class="scr dim" hidden><div class="card"><h2 id="tT">Play together</h2><p class="sub" id="tS" role="status"></p><form id="tJ" hidden><label for="tC">Shop code</label><input id="tC" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="ABCD"><button class="btn" id="tG">Join</button></form><div id="tQ" hidden><canvas id="tI" role="img" aria-label="QR code that opens this shop"></canvas><div><span>Shop code</span><b id="tB" class="hand"></b></div></div><div id="tL"></div><p id="tH"></p><div id="tN" hidden><label for="tM">Your name (optional)</label><input id="tM" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done"></div><button class="btn" id="tV" hidden>Send the link</button><button class="btn" id="tP">Pick a night</button><button class="btn" id="tO">Open an online shop</button><button class="btn alt" id="tK">Two cooks, one keyboard</button><button class="btn alt" id="tX">Back</button></div></section>
 <div id="load">Warming up the fryers…</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
 <script>
@@ -643,7 +646,7 @@ function load3D(){cust3.forEach(p=>{p.root.visible=false;p.used=null});cust3.cle
 function startDemo(){newGame(NIGHTS[pick([1,2,4,5])],true,2,false);load3D();fit()}
 function home(){mode='home';if(isGuest()){startDemo();team();return}const best=store(bestKey())||{},n=NIGHTS.map((_,i)=>best[i]?.l||0),nx=n.findIndex(v=>v<1);
   $('nights').innerHTML=NIGHTS.map((c,i)=>`<button id="n${i}" class="${i===(nx<0?-1:nx)?'next':''}" aria-label="${c.day}: ${c.t}, ${n[i]} of 3 lanterns"><em>${c.day}</em><span class="ja hand">${c.ja}</span><span class="l">${lamps(n[i])}</span></button>`).join('');
-  NIGHTS.forEach((_,i)=>$('n'+i).onclick=()=>brief(i));$('endless').textContent='Endless: until morning'+(best.e?` · best ${yen(best.e)}`:'');$('mute').textContent=muted?'Sound off':'Sound on';$('tag').textContent=party.type==='solo'?'One cook, and a counter full of thirsty regulars':party.type==='local'?'Two cooks, one keyboard. Pick a night':`${crewSize()} ${crewSize()>1?'cooks':'cook'} in the shop. Pick a night`;$('crew').hidden=!window.claude?.use&&!matchMedia('(any-hover:hover)').matches&&party.type!=='local';$('crew').textContent=party.type==='solo'?'Play together':party.type==='local'?'Two cooks':`Crew: ${crewSize()}`;show('home');startDemo();share(true)}
+  NIGHTS.forEach((_,i)=>$('n'+i).onclick=()=>brief(i));$('endless').textContent='Endless: until morning'+(best.e?` · best ${yen(best.e)}`:'');$('mute').textContent=muted?'Sound off':'Sound on';$('tag').textContent=party.type==='solo'?'One cook, and a counter full of thirsty regulars':party.type==='local'?'Two cooks, one keyboard. Pick a night':`${crewSize()} ${crewSize()>1?'cooks':'cook'} in the shop. Pick a night`;$('crew').textContent=party.type==='solo'?'Play together':party.type==='local'?'Two cooks':`Crew: ${crewSize()}`;show('home');startDemo();share(true)}
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const how=k=>{const d=DISH[k];return d.steps?d.steps.map((s,i)=>i?VERB[s].toLowerCase():VERB[s]).join(', '):d.how};
 function brief(i,far){if(isGuest()&&!far)return;cur=i;const c=cfgOf(i),N=far||seats();mode='brief';newGame(c,false,N,party.type!=='solo');seatCrew();load3D();run++;$('bT').textContent=c.t;$('bS').textContent=c.s;const old=i>0?NIGHTS[i-1].menu:[],fresh=i<0?[]:c.menu.filter(k=>!old.includes(k));
@@ -688,7 +691,7 @@ function packGame(){return{t:r2(G.t),gl:G.goal,n:[G.money,G.tips,G.served,G.lost
   s:G.st.filter(s=>s.item||s.dirty||s.out||s.fire).map(s=>[s.id,packI(s.item),r2(s.p),s.fire?1:0,s.dirty||0,s.out?1:0]),
   u:G.cust.map(c=>[c.id,c.seat.id??-1,c.look,STS.indexOf(c.st),r2(c.x),r2(c.z),r2(c.a),Math.round(c.pat*1000),c.want.map(w=>w.k+(w.ok?'!':'')).join(),c.again?1:0,c.drunk,r2(Math.max(0,c.toast)),r2(Math.max(0,c.cheer||0)),c.tab,r2(c.max),c.tb?1:0]),
   e:evLog}}
-function share(now){if(!isHost()||!net)return;const inGame=mode!=='home',o={host:1,slots:party.slots.map(s=>s?s.peer:0),lv:[mode,cur,run,G?.n0||2],g:inGame?packGame():null};if(inGame)while(o.g.e.length&&JSON.stringify(o).length>3700)o.g.e=o.g.e.slice(1);net.presence(o).catch(()=>{});if(now)openShop()}
+function share(now){if(!isHost()||!net)return;const inGame=mode!=='home',o={host:1,slots:party.slots.map(s=>s?s.peer:0),...(net.p2p?{nms:party.slots.map(s=>s?names[s.peer]||'':0)}:{}),lv:[mode,cur,run,G?.n0||2],g:inGame?packGame():null};if(inGame)while(o.g.e.length&&JSON.stringify(o).length>3700)o.g.e=o.g.e.slice(1);net.presence(o).catch(()=>{});if(now)openShop()}
 /* a guest's copy of the kitchen: take what the host says, and keep things moving in between */
 function apply(g){if(!g||!Array.isArray(g.c))return;G.t=+g.t||0;if(Array.isArray(g.gl))G.goal=g.gl.map(Number);G.left=G.cfg.len-G.t;const n=g.n;[G.money,G.tips,G.served,G.lost,G.mood,G.kanpai,G.crisp,G.naps]=n.map(Number);G.plates=n[8]<0?Infinity:+n[8];G.last=!!n[9];if((n[10]?1:0)!==G.cartAt){G.cartAt=n[10]?1:0;G.cartT=0;for(const s of G.st)if(s.cart!=null)[s.c,s.r]=G.cartPos[G.cartAt][s.cart]}if(G.train)G.train.on=+n[11]||0;
   while(G.cooks.length<Math.min(4,g.c.length))G.cooks.push(newCook(G.cooks.length));
@@ -708,17 +711,18 @@ function follow(dt){G.t+=dt;G.left-=dt;if(G.train&&G.train.on>0)G.train.on-=dt;r
 const gone=new Map();
 function crewChange(peers){if(party.type!=='net')return;const me=peers.find(p=>p.sameTab);if(me)party.me=me.peer;
   if(party.host){const here=peers.filter(p=>p.kind==='viewer'&&p.presence.shop===party.code&&!p.sameTab);let ch=false;
-    for(const p of here){let i=party.slots.findIndex(s=>s&&s.peer===p.peer);if(i<0){i=party.slots.findIndex(s=>!s);if(i<0&&party.slots.length<4)i=party.slots.length;if(i<0)continue;const a=p.presence.a;party.slots[i]={peer:p.peer,by:p.by,seq:Array.isArray(a)&&a.length?+a[a.length-1][0]||0:0,k:p.presence.k};ch=true;
+    for(const p of here){let i=party.slots.findIndex(s=>s&&s.peer===p.peer);if(i<0){i=party.slots.findIndex(s=>!s);if(i<0&&party.slots.length<4)i=party.slots.length;if(i<0)continue;const a=p.presence.a;party.slots[i]={peer:p.peer,by:p.by,seq:Array.isArray(a)&&a.length?+a[a.length-1][0]||0:0,kn:String(p.presence.k)};ch=true;
         if(mode!=='home'){while(G.cooks.length<=i)G.cooks.push(Object.assign(newCook(G.cooks.length),{off:true}));const c=G.cooks[i];Object.assign(c,newCook(i));if(block(Math.round(c.x),Math.round(c.z)))c.x=3;if(mode==='brief'){brief(cur)}else if(mode==='play')sayIt('Another cook just walked in')}}
-      const S=party.slots[i];gone.delete(p.peer);
-      if(p.presence.k!==S.k){S.k=p.presence.k;const k=S.k;if(Array.isArray(k)&&mode==='play'&&G.cooks[i]&&k.slice(0,3).every(Number.isFinite)&&!block(Math.round(k[0]),Math.round(k[1])))G.cooks[i].net={x:k[0],z:k[1],a:k[2],on:!!k[3]}}
+      const S=party.slots[i];if(gone.has(p.peer)){clearTimeout(gone.get(p.peer));gone.delete(p.peer)}if(net.p2p){const nm=tidy(p.presence.nm);if((names[p.peer]||'')!==nm){names[p.peer]=nm;ch=true}}
+      const kn=String(p.presence.k);if(kn!==S.kn){S.kn=kn;const k=p.presence.k;if(Array.isArray(k)&&mode==='play'&&G.cooks[i]&&k.slice(0,3).every(Number.isFinite)&&!block(Math.round(k[0]),Math.round(k[1])))G.cooks[i].net={x:k[0],z:k[1],a:k[2],on:!!k[3]}}
       if(Array.isArray(p.presence.a))for(const a of p.presence.a)if(Array.isArray(a)&&+a[0]>S.seq){S.seq=+a[0];if(a[1]==='pause')pause(true);else if(a[1]==='resume')resume(true);else doAct(i,a.slice(1))}}
     for(const [i,s] of party.slots.entries())if(s&&i&&!here.some(p=>p.peer===s.peer)){if(!gone.has(s.peer))gone.set(s.peer,setTimeout(()=>{gone.delete(s.peer);if(party.type!=='net'||!party.host||party.slots[i]!==s||net.peers().some(p=>p.peer===s.peer&&p.presence.shop===party.code))return;party.slots[i]=null;if(mode!=='home')clockOff(i);if(mode==='play')sayIt('A cook went home');crewDraw();share(true)},p0(s)))}
     if(ch){crewDraw();share(true)}}
   else{const h=peers.find(p=>p.presence.host===1&&p.presence.shop===party.code&&(!party.hostPeer||p.peer===party.hostPeer));
-    if(!h){if(!party.lost)party.lost=setTimeout(()=>{if(isGuest()){leave('The host closed the shop')}},party.hostPeer?6000:9000);return}
+    if(!h){if(net.ended){leave('The host closed the shop');return}if(!party.lost){if(net.p2p){if(mode==='play')sayIt('Connection lost. Trying again…');$('tS').textContent='Connection lost. Trying again…'}party.lost=setTimeout(()=>{if(isGuest())leave(net.p2p?'The host’s phone or computer stopped answering':'The host closed the shop')},net.p2p?60000:party.hostPeer?6000:9000)}return}
+    if(party.lost&&net.p2p){$('tS').textContent='';if(mode==='play')sayIt('Back in the kitchen')}
     clearTimeout(party.lost);party.lost=null;party.hostPeer=h.peer;const q=h.presence;
-    if(q!==party.q){party.q=q;const sl=(Array.isArray(q.slots)?q.slots:[]).slice(0,4).map(id=>{const p=id&&peers.find(p=>p.peer===id);return id?{peer:id,by:p?p.by:null}:null}),was=JSON.stringify(party.slots);party.slots=sl;if(JSON.stringify(sl)!==was)crewDraw();
+    if(q!==party.q){party.q=q;if(net.p2p&&Array.isArray(q.nms)&&Array.isArray(q.slots)){const was=JSON.stringify(q.nms);q.slots.slice(0,4).forEach((id,i)=>{if(id)names[String(id)]=tidy(q.nms[i])});if(party.nms!==was){party.nms=was;setTimeout(crewDraw)}}const sl=(Array.isArray(q.slots)?q.slots:[]).slice(0,4).map(id=>{const p=id&&peers.find(p=>p.peer===id);return id?{peer:String(id),by:net.p2p?String(id):p?p.by:null}:null}),was=JSON.stringify(party.slots);party.slots=sl;if(JSON.stringify(sl)!==was)crewDraw();
       const [m,i,r,n0]=Array.isArray(q.lv)?q.lv:['home'],N=clamp(n0|0,2,4);
       if(!sl.some(s=>s&&s.peer===party.me)){if(sl.filter(Boolean).length>=4)leave('That shop already has four cooks');return}
       if(m==='home'){if(mode!=='home'||!$('home').hidden)home()}
@@ -728,27 +732,77 @@ function crewChange(peers){if(party.type!=='net')return;const me=peers.find(p=>p
         if(m==='play'&&mode!=='play'){if(mode==='pause')resume(true);else play()}else if(m==='pause'&&mode!=='pause'){if(mode==='brief')play();pause(true)}else if(m==='done'&&mode!=='done')finish();else if(m==='brief'&&mode!=='brief')brief(i,N);}}}}
 const p0=()=>4000;
 /* the lobby is everyone with the game open. Hosts hang a sign out there, and the sign is the invitation */
-async function connect(){if(lobby||lobbyOff)return;if(!window.claude?.use){lobbyOff=true;crewDraw();return}
+const P2P=!window.claude?.use;/* on claude.ai the page's own room connects players; anywhere else the devices connect to each other */
+const tidy=t=>String(t??'').replace(/[^\p{L}\p{N} ._'-]/gu,'').trim().slice(0,12);
+const LIBS={Peer:['peerjs@1.5.5/dist/peerjs.min.js','sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu'],qrcode:['qrcode-generator@1.4.4/qrcode.js','sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k']},libs={};
+const lib=k=>libs[k]??=new Promise((y,n)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/'+LIBS[k][0];e.integrity=LIBS[k][1];e.crossOrigin='anonymous';e.onload=()=>window[k]?y(window[k]):n(Error(k));e.onerror=()=>{delete libs[k];n(Error(k))};document.head.append(e)});
+/* A shop between devices. PeerJS's free public server introduces them, then the host talks to each guest directly.
+   It offers the same calls as the claude.ai room: peers(), presence(), onPeers(), leave(). Everyone resends their whole
+   state every 2 s even when nothing changes, so silence for 8 s means the other side is gone, and a guest keeps redialling. */
+const MYID='c'+Math.random().toString(36).slice(2,12);let joining=0;
+async function dial(code,host,note){
+  const Peer=await lib('Peer'),token=++joining,HOST='frynight-shop-'+code.toLowerCase(),others=new Map(),links=new Set(),ls=new Set();
+  let peer=null,mine={},last='',sendT=null,dead=false,q=false,snap=null,redial=0,ready,fail;const first=new Promise((y,n)=>{ready=y;fail=n});
+  const self=()=>({peer:MYID,by:MYID,isMe:true,sameTab:true,kind:'viewer',presence:mine});
+  const api={p2p:true,ended:false,me:MYID,peers:()=>snap??=[self(),...others.values()],
+    async presence(patch){mine={...mine,...patch};for(const k in mine)if(mine[k]===null)delete mine[k];fire();if(!sendT)sendT=setTimeout(()=>{sendT=null;send()},30)},
+    onPeers(f){ls.add(f);setTimeout(()=>ls.has(f)&&f({peers:api.peers()}));return()=>ls.delete(f)},
+    async leave(){if(dead)return;for(const c of links)try{c.send({bye:1})}catch{}shut()}};
+  const fire=()=>{snap=null;if(q)return;q=true;setTimeout(()=>{q=false;for(const f of ls)f({peers:api.peers()})})};
+  /* a slow line skips to the newest state instead of queueing old ones */
+  const send=()=>{const m={id:MYID,p:mine};let late=false;for(const c of links)if(c.open){if((c.dataChannel?.bufferedAmount||0)>16000){late=true;continue}try{c.send(m)}catch{}}if(late&&!sendT)sendT=setTimeout(()=>{sendT=null;send()},120)};
+  const drop=c=>{links.delete(c);const o=others.get(c.who);if(o&&o.link===c){others.delete(c.who);fire()}try{c.close()}catch{}};
+  const hear=c=>{links.add(c);c.born=Date.now();c.on('open',()=>{c.heard=Date.now();send()});c.on('close',()=>drop(c));c.on('error',()=>drop(c));
+    c.on('data',m=>{if(dead||!m||typeof m!=='object')return;c.heard=Date.now();if(m.bye){if(!host)api.ended=true;drop(c);fire();return}if(typeof m.id!=='string'||!/^c[a-z0-9]{4,12}$/.test(m.id)||m.id===MYID||!m.p||typeof m.p!=='object')return;
+      if(!host&&m.p.host!==1)return;if(host&&!others.has(m.id)&&others.size>7){drop(c);return}
+      const o=others.get(m.id);if(o&&o.link!==c){links.delete(o.link);const old=o.link;setTimeout(()=>{try{old.close()}catch{}})}c.who=m.id;others.set(m.id,{peer:m.id,by:m.id,isMe:false,sameTab:false,kind:'viewer',presence:m.p,link:c});fire();if(!host)ready(api)})};
+  const call=()=>{if(dead||!peer||peer.destroyed||peer.disconnected||!peer.open||Date.now()-redial<5000)return;redial=Date.now();for(const c of [...links])drop(c);const c=peer.connect(HOST,{reliable:true,serialization:'json'});if(c)hear(c)};
+  const open=()=>{peer=host?new Peer(HOST):new Peer();const p=peer;p.on('open',()=>{if(host)ready(api);else call()});p.on('connection',c=>host?hear(c):c.close());
+    p.on('error',e=>{if(dead)return;if(e.type==='browser-incompatible')fail(e);else if(e.type==='unavailable-id')fail(e);else if(e.type==='peer-unavailable'){note?.(`No answer from shop ${code} yet. Check the code, and that the host’s screen is on.`);for(const c of [...links])if(!c.open)drop(c)}else if(['network','server-error','socket-error','socket-closed'].includes(e.type))note?.('Can’t reach the meeting point. Trying again…')})};
+  const tick=setInterval(()=>{if(dead)return;const now=Date.now();for(const c of [...links])if(now-(c.heard||c.born+4000)>8000)drop(c);
+    if(peer.destroyed)open();else if(peer.disconnected)try{peer.reconnect()}catch{}else if(!host&&!links.size)call();send()},2000);
+  const wake=()=>{if(!document.hidden&&!dead){for(const c of links)c.heard=Math.max(c.heard||0,Date.now()-5000);awake()}},bye=()=>{for(const c of links)try{c.send({bye:1})}catch{}};
+  let lock=null;const awake=()=>{navigator.wakeLock?.request('screen').then(l=>{if(dead)l.release();else lock=l}).catch(()=>{})};awake();
+  document.addEventListener('visibilitychange',wake);addEventListener('pagehide',bye);
+  const shut=()=>{dead=true;clearInterval(tick);clearTimeout(sendT);ls.clear();document.removeEventListener('visibilitychange',wake);removeEventListener('pagehide',bye);lock?.release().catch(()=>{});setTimeout(()=>{try{peer.destroy()}catch{}},250)};
+  open();const limit=setTimeout(()=>fail(Object.assign(Error('no answer'),{type:'timeout'})),host?20000:60000),stop=setInterval(()=>{if(token!==joining)fail(Object.assign(Error('stopped'),{type:'stopped'}))},200);
+  try{return await first}catch(e){shut();throw e}finally{clearTimeout(limit);clearInterval(stop)}}
+const CODES='BCDFGHJKLMNPQRSTVWXZ',newCode=()=>Array.from({length:4},()=>CODES[Math.floor(Math.random()*CODES.length)]).join('');
+const shopLink=()=>location.href.split('#')[0]+'#join-'+party.code;
+async function enterP2P(code,host){const st=$('tS'),busy=b=>{$('tO').disabled=$('tG').disabled=b};st.textContent=host?'Opening…':`Looking for shop ${code}…`;busy(true);
+  const nm=tidy($('tM').value);store('name',nm);names[MYID]=nm;
+  try{let room;for(let i=0;;i++){if(host)code=newCode();try{room=await dial(code,host,t=>{if(joining&&party.type!=='net')st.textContent=t});break}catch(e){if(!(host&&e.type==='unavailable-id'&&i<4))throw e}}
+    leave(null,true);net=room;party={type:'net',host,code,slots:host?[{peer:MYID,by:MYID}]:[],seen:0,run:-1,me:MYID};acts=[];
+    await net.presence({shop:code,nm,host:host?1:null,a:null,k:null,g:null,lv:host?['home',0,run]:null,slots:null});party.un=net.onPeers(c=>crewChange(c.peers));share(true);st.textContent='';crewDraw();if(host)drawQR()}
+  catch(e){if(e.type!=='stopped')st.textContent=e.type==='timeout'&&!host?`Shop ${code} didn’t answer. Ask the host to keep the game open, then try again.`:e.type==='browser-incompatible'?'This browser can’t connect to other devices. Try Chrome or Safari.':'That didn’t connect. Check your internet and try again.'}
+  finally{busy(false)}}
+function drawQR(){const code=party.code,c=$('tI');lib('qrcode').then(Q=>{if(party.code!==code)return;const q=Q(0,'M');q.addData(shopLink());q.make();const n=q.getModuleCount(),z=6,m=3,x=c.getContext('2d');c.width=c.height=(n+m*2)*z;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.width);x.fillStyle='#2a1712';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect((j+m)*z,(i+m)*z,z,z);c.hidden=false}).catch(()=>c.hidden=true)}
+async function invite(){const url=shopLink(),b=$('tV');try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'Fry Night',text:`Come and cook with me. Shop code ${party.code}`,url});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);b.textContent='Link copied'}catch{$('tS').textContent=url}setTimeout(()=>b.textContent=inviteText(),2000)}
+const inviteText=()=>navigator.share&&matchMedia('(pointer:coarse)').matches?'Send the link':'Copy the link';
+function fromLink(){const m=P2P&&/^#join-([a-z]{4})$/i.exec(location.hash);if(!m)return;const code=m[1].toUpperCase();history.replaceState(null,'',location.href.split('#')[0]);if(party.type==='net'&&party.code===code)return;if(party.type==='net')leave(null,true);if(mode!=='home')home();team();$('tC').value=code;enterP2P(code,false)}
+async function connect(){if(P2P||lobby||lobbyOff)return;
   try{lobby=await window.claude.use('room');userCap=await window.claude.use('user').catch(()=>null)}catch{lobby=null}
   if(!lobby)lobbyOff=true;else lobby.onPeers(()=>{resolveNames();crewDraw()},()=>{lobbyOff=true;if(party.type==='net')leave('The connection dropped');crewDraw()});crewDraw()}
 async function resolveNames(){if(!userCap?.profiles||!lobby)return;const ids=[...new Set(lobby.peers().map(p=>p.by).filter(Boolean))].filter(i=>!(i in names));if(!ids.length)return;for(const i of ids)names[i]='';try{const ps=await userCap.profiles(ids);for(const i of ids)names[i]=String(ps[i]?.name||'').split(' ')[0].slice(0,16)}catch{}crewDraw()}
 const openShop=()=>{if(lobby)lobby.presence({sign:isHost()?[party.code,crewSize(),mode==='home'?0:1]:null}).catch(()=>{})};
-async function enter(code,host){const st=$('tS');st.textContent=host?'Opening…':'Joining…';
+async function enter(code,host){if(P2P)return enterP2P(code,host);const st=$('tS');st.textContent=host?'Opening…':'Joining…';
   try{const room=await lobby.join('shop-'+code).catch(e=>{if(e&&e.code==='not_permitted')return lobby;throw e});leave(null,true);net=room;party={type:'net',host,code,slots:[],seen:0,run:-1,me:lobby.peers().find(p=>p.sameTab)?.peer};acts=[];
     if(host)party.slots=[{peer:party.me,by:lobby.peers().find(p=>p.sameTab)?.by??null}];
     await net.presence({shop:code,host:host?1:null,a:null,k:null,g:null,lv:host?['home',0,run]:null,slots:null});party.un=net.onPeers(c=>crewChange(c.peers),()=>{if(party.type==='net')leave('The connection dropped')});share(true);crewDraw();st.textContent=''}
   catch{st.textContent='That didn’t work. Try again in a moment.'}}
-function leave(why,quiet){const was=party;if(was.type==='net'){was.un?.();clearTimeout(was.lost);gone.forEach(clearTimeout);gone.clear();if(net&&net!==lobby)net.leave().catch(()=>{});else net?.presence({shop:null,host:null,a:null,k:null,g:null,lv:null,slots:null}).catch(()=>{});net=null}party={type:'solo'};if(lobby)openShop();if(quiet)return;if(sizz)sizz.gain.value=0;home();if(why){team();$('tS').textContent=why}}
-function team(){connect();crewDraw();show('team')}
+function leave(why,quiet){const was=party;if(was.type==='net'){was.un?.();clearTimeout(was.lost);gone.forEach(clearTimeout);gone.clear();if(net&&net!==lobby)net.leave().catch(()=>{});else net?.presence({shop:null,host:null,a:null,k:null,g:null,lv:null,slots:null}).catch(()=>{});net=null}party={type:'solo'};if(lobby)openShop();if(quiet)return;joining++;if(sizz)sizz.gain.value=0;home();if(why){team();$('tS').textContent=why}}
+function team(){connect();$('tS').textContent='';crewDraw();show('team')}
 function crewDraw(){const on=party.type==='net',box=$('tL');if(!box)return;$('tK').hidden=on||!matchMedia('(any-hover:hover)').matches&&party.type!=='local';$('tK').textContent=party.type==='local'?'Back to one cook':'Two cooks, one keyboard';
   $('tT').textContent=on?(party.host?'Your shop is open':'You’re in'):'Play together';box.textContent='';
   const line=(t,c,btn)=>{const d=document.createElement(btn?'button':'div');d.className='mate';const i=document.createElement('i');i.style.background=c;const p=document.createElement('span');p.textContent=t;d.append(i,p);box.append(d);return d};
-  if(on){party.slots.forEach((s,i)=>{if(s)line(crewName(i)+(s.peer===party.me?' (you)':''),COATS[i])});$('tH').textContent=party.host?'Ask friends to open this same page and press Play together. Your shop shows up there.':'The host picks the night. It starts here by itself.'}
+  if(on){party.slots.forEach((s,i)=>{if(s)line(crewName(i)+(s.peer===party.me?' (you)':''),COATS[i])});$('tH').textContent=party.host?P2P?'Friends scan this with their camera, open the link, or type the code under Play together. Keep this screen on while you play.':'Ask friends to open this same page and press Play together. Your shop shows up there.':'The host picks the night. It starts here by itself.'}
   else{const shops=lobby?lobby.peers().filter(p=>!p.sameTab&&Array.isArray(p.presence.sign)&&/^[a-z0-9]{4,12}$/.test(p.presence.sign[0])):[];
     for(const p of shops){const n=clamp(+p.presence.sign[1]||1,1,4);const b=line(`Join ${names[p.by]?names[p.by]+'’s shop':'an open shop'} · ${n}/4`,'#c9281c',true);b.disabled=n>=4;b.onclick=()=>enter(p.presence.sign[0],false)}
-    $('tH').textContent=!window.claude?.use?'One cook uses WASD and Space, the other the arrow keys and Enter.':lobbyOff?'Online play needs the page open on claude.ai, signed in, with the game shared with you.':!lobby?'Looking for open shops…':shops.length?'Or open your own shop for up to four cooks.':'Up to four cooks online. Everyone needs a Claude account, and this page shared with them by name or email.'}
-  $('tO').hidden=on||!lobby;$('tP').hidden=!(on&&party.host);$('tX').textContent=on?'Leave the shop':'Back';if(mode==='home'&&!$('home').hidden&&on)$('crew').textContent=`Crew: ${crewSize()}`}
-$('crew').onclick=team;$('tK').onclick=()=>{party={type:party.type==='local'?'solo':'local'};home()};$('tO').onclick=()=>enter(Math.random().toString(36).slice(2,10).padEnd(6,'x'),true);$('tP').onclick=home;$('tX').onclick=()=>party.type==='net'?leave():home();
+    $('tH').textContent=P2P?'Up to four cooks, each on their own phone or computer. Join a friend’s shop with its code, or open your own.':lobbyOff?'Online play needs the page open on claude.ai, signed in, with the game shared with you.':!lobby?'Looking for open shops…':shops.length?'Or open your own shop for up to four cooks.':'Up to four cooks online. Everyone needs a Claude account, and this page shared with them by name or email.'}
+  $('tO').hidden=on||!P2P&&!lobby;$('tJ').hidden=$('tN').hidden=on||!P2P||party.type==='local';$('tQ').hidden=$('tV').hidden=!(on&&party.host&&P2P);if(on)$('tB').textContent=party.code;if(!/copied/.test($('tV').textContent))$('tV').textContent=inviteText();$('tV').classList.toggle('alt',on&&crewSize()>1);$('tO').classList.toggle('alt',P2P);$('tP').hidden=!(on&&party.host);$('tX').textContent=on?'Leave the shop':'Back';if(mode==='home'&&!$('home').hidden&&on)$('crew').textContent=`Crew: ${crewSize()}`}
+$('crew').onclick=team;$('tK').onclick=()=>{party={type:party.type==='local'?'solo':'local'};home()};$('tJ').onsubmit=e=>{e.preventDefault();const c=$('tC').value.toUpperCase().replace(/[^A-Z]/g,'');$('tC').value=c;if(c.length!==4){$('tS').textContent='The code is four letters';return}$('tC').blur();enter(c,false)};$('tV').onclick=invite;$('tM').value=tidy(store('name'));$('tM').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};addEventListener('hashchange',fromLink);
+$('tO').onclick=()=>enter(Math.random().toString(36).slice(2,10).padEnd(6,'x'),true);$('tP').onclick=home;$('tX').onclick=()=>{joining++;party.type==='net'?leave():home()};
 /* ---------- input: the nearest station to the finger wins ---------- */
 function tapAt(px,py){let best=null,bd=Math.max(46,SW/13);
   for(const s of G.st){if(s.t==='*'||s.t==='g')continue;const P=[scr(wx(s.x),s.t==='t'?.5:.95,s.z)];if(s.t==='t'){P.push(scr(wx(s.x)-.9,.5,s.z),scr(wx(s.x)+.9,.5,s.z));const c=custAt(s);if(c&&c.scr&&'wait call bill'.includes(c.st))P.push(c.scr)}if(s.t==='s'){P.push(scr(wx(s.x),1.2,-1));const c=custAt(s);if(c&&c.st==='wait'&&c.scr)P.push(c.scr)}for(const p of P){const d=Math.hypot(p[0]-px,p[1]-py);if(d<bd){bd=d;best=s}}}
@@ -767,7 +821,7 @@ addEventListener('keyup',e=>{if(keys.delete(e.code))setKeys()});addEventListener
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!isGuest())pause();AC?.suspend().catch(()=>{})}else if(AC)AC.resume().catch(()=>{})});
 addEventListener('contextmenu',e=>e.preventDefault());
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!G)return;fit();if(mode!=='play'&&mode!=='home'){pose(0);labels(0);ren.render(scene,cam)}},60)});
-const begin=()=>{makeIcons();home();$('load').remove();requestAnimationFrame(loop)};
+const begin=()=>{makeIcons();home();$('load').remove();requestAnimationFrame(loop);fromLink()};
 const fonts=document.fonts?Promise.race([Promise.all([document.fonts.load('40px "Yusei Magic"','揚げもの生ビールa'),document.fonts.load('700 16px "Zen Maru Gothic"')]),new Promise(r=>setTimeout(r,1800))]).catch(()=>{}):Promise.resolve();
 fonts.then(()=>{begin();texs.forEach(f=>f())});document.fonts?.ready.then(()=>setTimeout(()=>texs.forEach(f=>f()),2500));
 window.fryNight={get party(){return party},get G(){return G},get mode(){return mode},frame,frameNoDraw:d=>frame(d,true),share,packGame,use,rebuild(){load3D();fit()},leave,brief,play,home,hints,tapStation,tapAt,scr,NIGHTS,ENDLESS,newGame,step,ev,info:ren.info,seed:v=>seed=v,botDelay:v=>BOT_DELAY=v,pause};

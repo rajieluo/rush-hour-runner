@@ -27,7 +27,9 @@ You run the kitchen of a Tokyo izakaya: coat, chop and fry orders, pour beer, wa
 | Use a station | Tap it, and the cook walks there | Space |
 | Pause | Pause button | P |
 
-Two cooks can share one keyboard: WASD and Space for one, arrow keys and Enter for the other. Online co-op only works in the version on claude.ai.
+**Play together:** up to four cooks, each on their own phone or computer. One opens a shop, and the others scan its QR code, open its link or type its four-letter code. Nobody needs an account. Two cooks can also share one keyboard: WASD and Space for one, arrow keys and Enter for the other.
+
+The devices talk directly to each other (WebRTC). [PeerJS](https://peerjs.com/)'s free public server only introduces them, and relays the traffic when a network blocks direct connections. The host's device runs the kitchen, so its screen has to stay on.
 
 ## How it's laid out
 
